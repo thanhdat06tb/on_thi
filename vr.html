@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Quiz ôn tập · Thực tế ảo</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f6fa;
+      --surface: #fff;
+      --surface-2: #f8f9fc;
+      --text: #202337;
+      --muted: #666b80;
+      --line: #e4e6ef;
+      --accent: #5149d8;
+      --accent-soft: #efefff;
+      --green: #177847;
+      --green-bg: #e8f7ef;
+      --red: #b63743;
+      --red-bg: #fff0f0;
+      --shadow: 0 18px 50px rgba(36, 39, 74, .08);
+      --radius: 20px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #11131a; --surface: #1a1d27; --surface-2: #222633; --text: #f2f3fb;
+        --muted: #a9aec1; --line: #323747; --accent: #aaa5ff; --accent-soft: #2b2a49;
+        --green: #8ce1b2; --green-bg: #193528; --red: #ff9ca4; --red-bg: #3a2228;
+        --shadow: 0 18px 50px rgba(0, 0, 0, .22);
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .shell { width: min(100% - 28px, 980px); margin-inline: auto; }
+    .topbar { padding: 20px 0 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -.02em; }
+    .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; color: #fff; background: linear-gradient(145deg, #6963ef, #433bb9); font-size: 20px; }
+    .brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .screen { padding: 22px 0 44px; }
+    .hidden { display: none !important; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .gate-wrap { min-height: calc(100vh - 85px); display: grid; place-items: center; padding: 20px 0 50px; }
+    .gate { width: min(100%, 430px); padding: 32px; }
+    h1,h2,h3,p { margin-top: 0; }
+    h1 { margin-bottom: 10px; font-size: clamp(26px, 5vw, 34px); letter-spacing: -.04em; line-height: 1.13; }
+    h2 { margin-bottom: 8px; font-size: clamp(21px, 4vw, 27px); letter-spacing: -.025em; }
+    h3 { margin-bottom: 8px; font-size: 17px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; line-height: 1.55; }
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .field-label { display: block; margin: 19px 0 8px; font-weight: 700; font-size: 14px; }
+    input[type="password"], input[type="number"] { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); outline: none; }
+    input:focus-visible, button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 2px; }
+    .button { min-height: 46px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; font-weight: 750; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+    .button:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent); }
+    .button:disabled { cursor: not-allowed; opacity: .48; }
+    .button.primary { border-color: transparent; color: #fff; background: var(--accent); }
+    @media (prefers-color-scheme: dark) { .button.primary { color: #17152f; } }
+    .button.subtle { background: var(--surface-2); }
+    .button.danger { color: var(--red); }
+    .button.full { width: 100%; margin-top: 16px; }
+    .error-msg { min-height: 20px; margin: 8px 0 0; color: var(--red); font-size: 14px; font-weight: 700; }
+    .notice { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; color: var(--muted); background: var(--surface-2); font-size: 13px; }
+    .hero { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin: 8px 0 22px; }
+    .hero p { max-width: 590px; margin: 0; line-height: 1.55; color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .home-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(260px, .95fr); gap: 16px; align-items: start; }
+    .panel { padding: 22px; }
+    .setting-group { margin-top: 20px; }
+    .setting-title { margin-bottom: 10px; font-size: 14px; font-weight: 800; }
+    .segmented, .quick-counts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg-button { min-height: 42px; padding: 8px 14px; border-radius: 11px; }
+    .seg-button[aria-pressed="true"], .count-button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    .count-button { min-width: 56px; min-height: 42px; padding: 8px 12px; border-radius: 11px; }
+    .count-button.all { min-width: 88px; }
+    .custom-count { margin-top: 10px; }
+    .toggle-list { display: grid; gap: 11px; }
+    .toggle { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; line-height: 1.4; }
+    .toggle input { width: 19px; height: 19px; flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--accent); }
+    .toggle span { font-size: 14px; font-weight: 650; }
+    .divider { height: 1px; margin: 20px 0; background: var(--line); }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+    .stat { padding: 13px; background: var(--surface-2); border-radius: 13px; }
+    .stat strong { display: block; font-size: 21px; letter-spacing: -.03em; }
+    .stat span { color: var(--muted); font-size: 12px; }
+    .history-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .history-list { display: grid; gap: 9px; margin-top: 14px; }
+    .history-item { display: grid; grid-template-columns: 1.2fr .7fr .55fr .65fr; gap: 10px; align-items: center; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; }
+    .history-item strong { font-size: 14px; }
+    .history-labels { color: var(--muted); font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+    .warning-note { margin-top: 16px; padding: 13px 14px; border: 1px solid color-mix(in srgb, #d2912f 34%, var(--line)); border-radius: 13px; background: color-mix(in srgb, #f7c566 12%, var(--surface)); font-size: 13px; line-height: 1.5; }
+    .play-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .play-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .timer { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .progress-track { height: 8px; margin: 10px 0 21px; overflow: hidden; border-radius: 99px; background: var(--line); }
+    .progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #625bef, #8a85ff); transition: width .2s ease; }
+    .question-card { padding: clamp(18px, 4vw, 30px); }
+    .question-figure { margin: -4px 0 18px; display: grid; gap: 10px; justify-items: center; }
+    .question-figure img { display: block; max-width: 100%; max-height: min(58vh, 580px); width: auto; height: auto; object-fit: contain; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+    .question-stem { margin: 10px 0 20px; white-space: pre-line; font-size: clamp(18px, 3vw, 22px); font-weight: 730; line-height: 1.55; overflow-wrap: anywhere; }
+    .choice-list { display: grid; gap: 10px; }
+    .choice { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 54px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-align: left; cursor: pointer; line-height: 1.5; transition: border-color .12s ease, background .12s ease; }
+    .choice:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-2); }
+    .choice.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .choice.correct { border-color: var(--green); background: var(--green-bg); }
+    .choice.incorrect { border-color: var(--red); background: var(--red-bg); }
+    .choice:disabled { cursor: default; opacity: 1; }
+    .choice-key { width: 27px; height: 27px; flex: 0 0 27px; display: grid; place-items: center; border-radius: 9px; color: var(--muted); background: var(--surface-2); font-size: 12px; font-weight: 850; }
+    .choice.selected .choice-key { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+    .choice.correct .choice-key { color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--surface)); }
+    .choice.incorrect .choice-key { color: var(--red); background: color-mix(in srgb, var(--red) 12%, var(--surface)); }
+    .choice-text { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .choice-icon { min-width: 22px; font-weight: 900; text-align: center; }
+    .feedback { min-height: 24px; margin: 14px 0 0; font-weight: 800; }
+    .feedback.good { color: var(--green); }
+    .feedback.bad { color: var(--red); }
+    .play-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+    .play-actions .right-actions { display: flex; gap: 9px; }
+    .question-grid { margin-top: 18px; padding: 15px; }
+    .grid-title { margin-bottom: 10px; font-size: 13px; font-weight: 800; }
+    .grid-buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 7px; }
+    .grid-button { min-width: 38px; min-height: 38px; padding: 4px; border-radius: 10px; font-size: 12px; }
+    .grid-button.done { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--accent-soft); }
+    .grid-button.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .result-hero { padding: 24px; margin-bottom: 16px; }
+    .score-row { display: flex; align-items: center; gap: 18px; margin: 16px 0; }
+    .score-circle { width: 88px; height: 88px; flex: 0 0 88px; display: grid; place-items: center; border: 5px solid var(--accent-soft); border-radius: 50%; color: var(--accent); font-size: 23px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .result-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .result-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .review-card { padding: clamp(18px, 4vw, 28px); }
+    .review-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .footnote { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    @media (max-width: 720px) {
+      .home-grid { grid-template-columns: 1fr; }
+      .hero { align-items: flex-start; flex-direction: column; }
+      .history-item { grid-template-columns: 1fr 1fr; }
+      .history-labels { display: none; }
+      .play-head { align-items: flex-start; }
+      .question-grid { padding: 12px; }
+    }
+    @media (max-width: 420px) {
+      .shell { width: min(100% - 20px, 980px); }
+      .screen { padding-top: 15px; }
+      .panel { padding: 17px; }
+      .gate { padding: 24px 20px; }
+      .choice { gap: 9px; padding: 12px; }
+      .play-actions { flex-direction: column-reverse; }
+      .play-actions > .button, .right-actions, .right-actions .button { width: 100%; }
+      .right-actions { display: grid !important; grid-template-columns: 1fr 1fr; }
+      .score-row { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar shell">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">VR</div><div>Học trắc nghiệm<small>Thực tế ảo và Unity</small></div></div>
+  </header>
+
+  <section id="gate" class="gate-wrap shell" aria-labelledby="gate-title">
+    <div class="gate card">
+      <div class="eyebrow">Khu vực học tập</div>
+      <h1 id="gate-title" style="margin-top:10px">Nhập mật khẩu để bắt đầu</h1>
+      <p class="muted">Bài quiz ôn tập môn Thực tế ảo và Unity.</p>
+      <form id="login-form">
+        <label class="field-label" for="password-input">Mật khẩu</label>
+        <input id="password-input" type="password" inputmode="numeric" autocomplete="current-password" aria-describedby="login-error" required>
+        <p id="login-error" class="error-msg" role="alert"></p>
+        <button class="button primary full" type="submit">Vào học</button>
+      </form>
+      <p class="footnote">Mật khẩu chỉ là lớp khóa cơ bản ở trình duyệt.</p>
+    </div>
+  </section>
+
+  <div id="app" class="hidden">
+    <main id="home" class="screen shell">
+      <div class="hero">
+        <div><div class="eyebrow">Bộ đề Thực tế ảo</div><h1 style="margin-top:8px">Sẵn sàng luyện tập?</h1><p><span id="valid-count"></span> câu hợp lệ được nạp. Chọn chế độ và số câu để bắt đầu.</p></div>
+        <div class="pill" id="bank-pill">📚 Ngân hàng câu hỏi</div>
+      </div>
+      <div id="storage-notice" class="notice hidden" role="status">Trình duyệt không cho lưu cục bộ. Lịch sử hiện chỉ còn trong phiên này.</div>
+      <div class="home-grid">
+        <section class="panel card" aria-labelledby="setup-heading">
+          <h2 id="setup-heading">Thiết lập bài làm</h2>
+          <div class="setting-group">
+            <div class="setting-title">Chế độ</div>
+            <div class="segmented" role="group" aria-label="Chế độ làm bài">
+              <button type="button" class="button seg-button" data-mode="practice" aria-pressed="true">Ôn thi</button>
+              <button type="button" class="button seg-button" data-mode="exam" aria-pressed="false">Thi</button>
+            </div>
+          </div>
+          <div class="setting-group">
+            <div class="setting-title">Số câu</div>
+            <div id="quick-counts" class="quick-counts" aria-label="Chọn nhanh số câu"></div>
+            <label for="custom-count" class="field-label custom-count">Hoặc nhập số câu</label>
+            <input id="custom-count" type="number" inputmode="numeric" min="1" value="10">
+            <label class="toggle" style="margin-top:12px"><input id="wrong-only" type="checkbox"><span>Ôn các câu hay sai <span class="muted" id="mistake-count"></span></span></label>
+          </div>
+          <div class="divider"></div>
+          <div class="setting-group" style="margin-top:0">
+            <div class="setting-title">Thứ tự câu hỏi và đáp án</div>
+            <div class="toggle-list">
+              <label class="toggle"><input id="shuffle-questions" type="checkbox" checked><span>Xáo trộn câu hỏi</span></label>
+              <label class="toggle"><input id="shuffle-choices" type="checkbox" checked><span>Xáo trộn đáp án</span></label>
+            </div>
+          </div>
+          <button id="start-button" class="button primary full" type="button">Bắt đầu</button>
+          <div id="question-errors" class="warning-note"></div>
+        </section>
+
+        <section class="panel card" aria-labelledby="history-heading">
+          <div class="history-head"><div><div class="eyebrow">Tiến độ của bạn</div><h2 id="history-heading" style="margin-top:5px">Lịch sử</h2></div><button id="clear-history" class="button danger subtle" type="button">Xoá lịch sử</button></div>
+          <div id="mode-stats" class="stats"></div>
+          <div class="divider"></div>
+          <div id="history-list" class="history-list"></div>
+          <p class="footnote">Điểm được tính theo thang 10. Câu làm sai được ghi nhớ để bạn có thể ôn lại.</p>
+        </section>
+      </div>
+    </main>
+
+    <main id="play" class="screen shell hidden">
+      <div class="play-head"><div class="play-meta"><span id="play-mode" class="pill"></span><span id="timer" class="pill timer hidden" aria-live="off"></span></div><button id="quit-button" class="button subtle" type="button">Về màn hình chính</button></div>
+      <div class="progress-track" role="progressbar" aria-label="Tiến độ bài làm" aria-valuemin="0" aria-valuemax="100"><div id="progress-fill" class="progress-fill"></div></div>
+      <section class="question-card card" aria-live="polite">
+        <div id="question-counter" class="eyebrow"></div>
+        <div id="question-stem" class="question-stem"></div>
+        <div id="question-image" class="question-figure hidden" aria-label="Hình minh họa câu hỏi"></div>
+        <p id="choice-hint" class="muted small"></p>
+        <div id="choice-list" class="choice-list"></div>
+        <p id="feedback" class="feedback" role="status"></p>
+        <div class="play-actions">
+          <button id="prev-button" class="button" type="button">← Câu trước</button>
+          <div class="right-actions"><button id="check-button" class="button primary hidden" type="button">Kiểm tra</button><button id="next-button" class="button primary" type="button">Câu tiếp →</button></div>
+        </div>
+      </section>
+      <section id="question-grid" class="question-grid card hidden" aria-label="Lưới điều hướng câu hỏi"><div class="grid-title">Nhảy tới câu</div><div id="grid-buttons" class="grid-buttons"></div></section>
+    </main>
+
+    <main id="results" class="screen shell hidden">
+      <section class="result-hero card">
+        <div class="eyebrow" id="result-mode"></div><h1 style="margin-top:8px">Kết quả bài làm</h1>
+        <div class="score-row"><div class="score-circle" id="result-score"></div><div><h2 id="result-correct"></h2><p id="result-time" class="muted" style="margin:0"></p></div></div>
+        <div class="result-facts" id="result-facts"></div>
+        <button id="retry-wrong" class="button primary" style="margin-top:16px" type="button">Làm lại các câu sai</button>
+        <button id="result-home" class="button subtle" style="margin:16px 0 0 8px" type="button">Màn hình chính</button>
+      </section>
+      <div class="result-controls"><h2 style="margin:0">Xem lại câu hỏi</h2><label class="toggle" id="wrong-filter-wrap"><input id="wrong-filter" type="checkbox"><span>Chỉ xem câu sai</span></label></div>
+      <section class="review-card card">
+        <div id="review-counter" class="eyebrow"></div><div id="review-stem" class="question-stem"></div><div id="review-image" class="question-figure hidden" aria-label="Hình minh họa câu hỏi"></div><div id="review-choices" class="choice-list"></div><p id="review-feedback" class="feedback"></p>
+        <div class="review-nav"><button id="review-prev" class="button" type="button">← Câu trước</button><button id="review-next" class="button primary" type="button">Câu tiếp →</button></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  'use strict';
+  const QUESTION_DATA = [{"id":1,"choices":[{"key":"c1","text":"Scene View"},{"key":"c2","text":"Hierarchy"},{"key":"c3","text":"Inspector"},{"key":"c4","text":"Project"}],"correct":["c1"],"images":[],"stem":"Câu 1. Trong giao diện của Unity, cửa sổ nào tạo và chỉnh sửa khung cảnh cũng như các đối tượng?"},{"id":2,"choices":[{"key":"c1","text":"Inspector"},{"key":"c2","text":"Hierarchy"},{"key":"c3","text":"Scene View"},{"key":"c4","text":"Project"}],"correct":["c1"],"images":[],"stem":"Câu 2. Trong giao diện của Unity, cửa sổ nào chứa các giao diện để chỉnh sửa thuộc tính của đối tượng được chọn?"},{"id":3,"choices":[{"key":"c1","text":"Project"},{"key":"c2","text":"Hierarchy"},{"key":"c3","text":"Scene View"},{"key":"c4","text":"Inspector"}],"correct":["c1"],"images":[],"stem":"Câu 3. Trong giao diện của Unity, cửa sổ nào chứa tất cả các tài nguyên có thể sử dụng trong dự án?"},{"id":4,"choices":[{"key":"c1","text":"Game View"},{"key":"c2","text":"Hierarchy"},{"key":"c3","text":"Scene View"},{"key":"c4","text":"Inspector"}],"correct":["c1"],"images":[],"stem":"Câu 4. Trong giao diện của Unity, cửa sổ nào mô phỏng thông qua góc nhìn bằng Camera đã thiết lập trong cửa sổ thiết kế?"},{"id":5,"choices":[{"key":"c1","text":"Chứa các thông tin về các hoạt động cũng như các lỗi của chương trình"},{"key":"c2","text":"Chứa các thuộc tính của đối tượng"},{"key":"c3","text":"Chứa tên của dự án"},{"key":"c4","text":"Chứa các lỗi của chương trình"}],"correct":["c1"],"images":[],"stem":"Câu 5. Thanh Status Bar trong giao diện của Unity có chức năng gì?"},{"id":6,"choices":[{"key":"c1","text":"C"},{"key":"c2","text":"D"},{"key":"c3","text":"E"},{"key":"c4","text":"A"}],"correct":["c1"],"images":["assets/vr/figure-01.jpg"],"stem":"Câu 6. Trong hình 5 chức năng nào để quản lý tài khoản?"},{"id":7,"choices":[{"key":"c1","text":"E"},{"key":"c2","text":"D"},{"key":"c3","text":"C"},{"key":"c4","text":"A"}],"correct":["c1"],"images":["assets/vr/figure-01.jpg"],"stem":"Câu 7. Trong hình 5 chức năng nào để lưu lại các tùy chỉnh về giao diện?"},{"id":8,"choices":[{"key":"c1","text":"Tất cả các phương án"},{"key":"c2","text":"Nhấp chuột phải vào tên đối tượng trong cửa sổ Hierarchy/ Duplicate"},{"key":"c3","text":"Nhấp vào tên đối tượng trong cửa sổ Hierarchy ấn tổ hợp phím Ctrl+D"},{"key":"c4","text":"Nhấp vào tên đối tượng trong cửa sổ Hierarchy ấn tổ hợp phím Crtl+C rồi ấn Ctrl+V"}],"correct":["c1"],"images":[],"stem":"Câu 8. Để nhân bản đối tượng trong cửa sổ Hierarchy ta thao tác:"},{"id":9,"choices":[{"key":"c1","text":"Tạo cấu trúc, mô hình cho đối tượng."},{"key":"c2","text":"Công cụ tạo hiệu ứng cho đối tượng."},{"key":"c3","text":"Tạo các thuộc tính màu sắc, âm thanh cho đối tượng."},{"key":"c4","text":"Công cụ đưa sản phẩm lên kính thực tế ảo ."}],"correct":["c1"],"images":[],"stem":"Câu 9. Chức năng của công cụ ProBuilder là gì ?"},{"id":10,"choices":[{"key":"c1","text":"Geometry tools."},{"key":"c2","text":"Object Tools."},{"key":"c3","text":"Selection Tools."},{"key":"c4","text":"Tool Panels."}],"correct":["c1"],"images":["assets/vr/figure-02.png"],"stem":"Câu 10. Quan sát hình ảnh cho biết nhóm công cụ nào dùng để thay đổi hình dạng đối tượng ?"},{"id":11,"choices":[{"key":"c1","text":"Object Tools."},{"key":"c2","text":"Geometry tools."},{"key":"c3","text":"Selection Tools."},{"key":"c4","text":"Tool Panels."}],"correct":["c1"],"images":["assets/vr/figure-02.png"],"stem":"Câu 11. Quan sát hình ảnh cho biết nhóm công cụ nào dùng để tác động tới toàn bộ đối tượng ?"},{"id":12,"choices":[{"key":"c1","text":"Selection Tools."},{"key":"c2","text":"Tool Panels."},{"key":"c3","text":"Geometry tools."},{"key":"c4","text":"Object Tools."}],"correct":["c1"],"images":["assets/vr/figure-02.png"],"stem":"Câu 12. Quan sát hình ảnh cho biết nhóm công cụ nào dùng để thiết lập và thay đổi khi chọn hoặc tương tác với các đối tượng ?"},{"id":13,"choices":[{"key":"c1","text":"Chọn số 2."},{"key":"c2","text":"Chọn số 3."},{"key":"c3","text":"Chọn số 1."},{"key":"c4","text":"Chọn số 4."}],"correct":["c1"],"images":["assets/vr/figure-02.png"],"stem":"Câu 13. Quan sát hình ảnh cho biết để chọn điểm góc đối tượng ta chọn công cụ số mấy ?"},{"id":14,"choices":[{"key":"c1","text":"Chọn số 3."},{"key":"c2","text":"Chọn số 4."},{"key":"c3","text":"Chọn số 2."},{"key":"c4","text":"Chọn số 1."}],"correct":["c1"],"images":["assets/vr/figure-03.png"],"stem":"Câu 14. Quan sát hình ảnh cho biết để chọn cạnh đối tượng ta chọn công cụ số mấy ?"},{"id":15,"choices":[{"key":"c1","text":"Chọn số 4."},{"key":"c2","text":"Chọn số 3."},{"key":"c3","text":"Chọn số 2."},{"key":"c4","text":"Chọn số 1."}],"correct":["c1"],"images":["assets/vr/figure-03.png"],"stem":"Câu 15. Quan sát hình ảnh cho biết để chọn mặt phẳng đối tượng ta chọn công cụ số mấy ?"},{"id":16,"choices":[{"key":"c1","text":"Tools\\ProBuilder\\Editors\\New Brezier Shape."},{"key":"c2","text":"Tools\\ProBuilder\\Editors\\New Poly Shape."},{"key":"c3","text":"Window\\ProBuilder\\Editors\\New Brezier Shape."},{"key":"c4","text":"Window\\ProBuilder\\Editors\\New Poly Shape."}],"correct":["c1"],"images":[],"stem":"Câu 16. Thao tác để mở công cụ tạo mô hình cong ?"},{"id":17,"choices":[{"key":"c1","text":"Chọn số 3."},{"key":"c2","text":"Chọn số 2."},{"key":"c3","text":"Chọn số 4."},{"key":"c4","text":"Chọn số 5."}],"correct":["c1"],"images":["assets/vr/figure-04.png"],"stem":"Câu 17. Quan sát hình ảnh cho biết để phun màu cho bề mặt đối tượng ta chọn công cụ số ?"},{"id":18,"choices":[{"key":"c1","text":"Chọn số 2."},{"key":"c2","text":"Chọn số 1."},{"key":"c3","text":"Chọn số 3."},{"key":"c4","text":"Chọn số 4."}],"correct":["c1"],"images":["assets/vr/figure-04.png"],"stem":"Câu 18. Quan sát hình ảnh cho biết để làm nhẵn bề mặt đối tượng ta chọn công cụ số ?"},{"id":19,"choices":[{"key":"c1","text":"Spread"},{"key":"c2","text":"Reverb Zone Mix"},{"key":"c3","text":"Pitch"},{"key":"c4","text":"Max Distance"}],"correct":["c1"],"images":["assets/vr/figure-05.png"],"stem":"Câu 19. Để giới hạn khoảng vùng phát ra âm thanh của đối tượng chúng ta chọn thuộc tính?"},{"id":20,"choices":[{"key":"c1","text":"Bypass Effects"},{"key":"c2","text":"Priority"},{"key":"c3","text":"Spantial Blend"},{"key":"c4","text":"Spread"}],"correct":["c1"],"images":["assets/vr/figure-05.png"],"stem":"Câu 20. Để bỏ qua hiệu ứng khi phát âm thanh từ đối tượng ta lựa chọn?"},{"id":21,"choices":[{"key":"c1","text":"0."},{"key":"c2","text":"1"},{"key":"c3","text":"0.5"},{"key":"c4","text":"2"}],"correct":["c2"],"images":["assets/vr/figure-05.png"],"stem":"Câu 21. Để âm lượng của âm thanh phát tiếng to nhất có thể khi điều chỉnh volume sẽ có giá trị là bao nhiêu?","answer_inferred":true},{"id":22,"choices":[{"key":"c1","text":"Kiểu Area"},{"key":"c2","text":"Kiểu Directional"},{"key":"c3","text":"Kiểu Spot"},{"key":"c4","text":"Kiểu Point"}],"correct":["c3"],"images":["assets/vr/figure-06.png"],"stem":"Câu 22. Kiểu ánh sáng sử dụng trong hình là kiểu ánh sáng gì?"},{"id":23,"choices":[{"key":"c1","text":"Mode"},{"key":"c2","text":"Intensity"},{"key":"c3","text":"Indirect Multiplier"},{"key":"c4","text":"Spot Angle"}],"correct":["c2"],"images":["assets/vr/figure-07.png"],"stem":"Câu 23. Để thay đổi cường độ sáng của nguồn sáng ta thay đổi thông số"},{"id":24,"choices":[{"key":"c1","text":"Transform"},{"key":"c2","text":"Mesh"},{"key":"c3","text":"Collider"},{"key":"c4","text":"Material"}],"correct":["c4"],"images":[],"stem":"Câu 24. Trong các thuộc tính sau thuộc tính nào không phải của Animation?"},{"id":25,"choices":[{"key":"c1","text":"Position.x"},{"key":"c2","text":"Postion.y"},{"key":"c3","text":"Postion.z"},{"key":"c4","text":"Cả 3 giá trị Position.x. Position.y, Position.z"}],"correct":["c1"],"images":["assets/vr/figure-08.png"],"stem":"Câu 25. Cho đối tượng Cube như hình vẽ đang ở tọa độ (0,0,0) để cho đối tượng di chuyển sang trái ta thay đổi giá trị nào trong bảng Property?"},{"id":26,"choices":[{"key":"c1","text":"Realtime"},{"key":"c2","text":"Mixed"},{"key":"c3","text":"Baked"},{"key":"c4","text":"Shadow"}],"correct":["c3"],"images":["assets/vr/figure-07.png"],"stem":"Câu 26. Để nguồn sáng không bị thay trong suốt quá trình chạy chương trình và không tác động đến các đối tượng động ta chọn thuộc tính của chế độ Mode là?"},{"id":27,"choices":[{"key":"c1","text":"ProBuilder."},{"key":"c2","text":"Polybrush."},{"key":"c3","text":"Shader Graph."},{"key":"c4","text":"Không có đáp án nào đúng."}],"correct":["c1"],"images":[],"stem":"Câu 27. Trong Unity, công cụ nào có chức năng thiết kế mô hình 3D cũng như kết cấu, hoa văn của đối tượng?"},{"id":28,"choices":[{"key":"c1","text":"ProBuilder."},{"key":"c2","text":"Polybrush."},{"key":"c3","text":"Shader Graph."},{"key":"c4","text":"Không có đáp án nào đúng."}],"correct":["c2"],"images":[],"stem":"Câu 28. Trong Unity, công cụ nào có chức năng pha trộn màu sắc/vật liệu, tạo độ lồi/lõm trên các mô hình 3D và rải trực tiếp các đối tượng?"},{"id":29,"choices":[{"key":"c1","text":"ProBuilder."},{"key":"c2","text":"Polybrush."},{"key":"c3","text":"Shader Graph."},{"key":"c4","text":"Không có đáp án nào đúng."}],"correct":["c3"],"images":[],"stem":"Câu 29. Trong Unity, công cụ nào có chức năng xây dựng hiệu ứng hình ảnh dựa trên các thuật toán và tính toán toán học để tính toán màu sắc mỗi điểm ảnh?"},{"id":30,"choices":[{"key":"c1","text":"ProBuilder."},{"key":"c2","text":"Polybrush."},{"key":"c3","text":"Shader Graph."},{"key":"c4","text":"Không có đáp án nào đúng."}],"correct":["c4"],"images":[],"stem":"Câu 30. Trong Unity, công cụ nào có chức năng thiết kế hiệu ứng bầu trời?"},{"id":31,"choices":[{"key":"c1","text":"Kính thực tế ảo Oculus."},{"key":"c2","text":"Điện thoại di động chạy hệ điều hành Android."},{"key":"c3","text":"Điện thoại di động chạy hệ điều hành IOS."},{"key":"c4","text":"Tất cả đáp án trên đều đúng."}],"correct":["c4"],"images":[],"stem":"Câu 31. Phầm mềm Unity xây dựng ứng dụng cho các nền tảng nào sau đây?"},{"id":32,"choices":[{"key":"c1","text":"Chức năng tạo chuyển động."},{"key":"c2","text":"Chứa các thuật toán để tính toán màu sắc cho mỗi điểm ảnh dựa trên ánh sáng và vật liệu."},{"key":"c3","text":"Chức năng tạo âm thanh."},{"key":"c4","text":"Cả 3 đáp án trên đều sai."}],"correct":["c2"],"images":[],"stem":"Câu 32. Shader trong Unity có chức năng gì?"},{"id":33,"choices":[{"key":"c1","text":"Edit\\Preference\\General\\Editor Theme."},{"key":"c2","text":"Windows\\Preference\\General\\Editor Theme."},{"key":"c3","text":"Edit\\Package Magager."},{"key":"c4","text":"Windows\\Package Manager."}],"correct":["c1"],"images":[],"stem":"Câu 33. Để thay đổi giao diện của phần mềm Unity Editor thì vào mục nào?"},{"id":34,"choices":[{"key":"c1","text":"Edit\\Preference\\General\\Editor Theme."},{"key":"c2","text":"Windows\\Preference\\General\\Editor Theme."},{"key":"c3","text":"Edit\\Package Magager."},{"key":"c4","text":"Windows\\Package Manager."}],"correct":["c4"],"images":[],"stem":"Câu 34. Để cài đặt các công cụ, tệp tin và plug-in thì vào mục nào?"},{"id":35,"choices":[{"key":"c1","text":"1-2-3-4-5-6."},{"key":"c2","text":"4-3-1-5-6-2."},{"key":"c3","text":"4-3-5-1-6-2."},{"key":"c4","text":"1-2-3-6-5-4."}],"correct":["c2"],"images":[],"stem":"Câu 35. Khi thiết kế sản phẩm VR, ta thực hiện theo các bước nào sau đây?\n1-Thiết kế vật liệu và hiệu ứng hình ảnh cho các đối tượng\n2-Xây dựng chương trình\n3-Thiết kế mô hình các đối tượng\n4-Chọn template VR và nền tảng phát triển sản phẩm\n5-Sắp đặt các đối tượng trong thế giới 3D\n6-Thêm các hiệu ứng ánh sáng, âm thanh, chuyển động, bầu trời, khung cảnh"},{"id":36,"choices":[{"key":"c1","text":"Chọn số 7."},{"key":"c2","text":"Chọn số 6."},{"key":"c3","text":"Chọn số 7."},{"key":"c4","text":"Chọn số 9."}],"correct":["c1"],"images":["assets/vr/figure-09.png"],"stem":"Câu 36. Quan sát hình ảnh hãy cho biết để tách một cạnh thành hai cạnh song song ta chọn số ?"},{"id":37,"choices":[{"key":"c1","text":"Project\\click dấu +\\Material, kéo thả Material vào đối tượng."},{"key":"c2","text":"File\\Material, kéo thả Material vào đối tượng."},{"key":"c3","text":"Hierarchy\\click dấu +\\Material, kéo thả Material vào đối tượng."},{"key":"c4","text":"Tools\\Material, kéo thả Material vào đối tượng."}],"correct":["c1"],"images":[],"stem":"Câu 37. Hãy cho biết thao tác đúng khi tạo một Material cho đối tượng ?"},{"id":38,"choices":[{"key":"c1","text":"Chọn số 8."},{"key":"c2","text":"Chọn số 7."},{"key":"c3","text":"Chọn số 6."},{"key":"c4","text":"Chọn số 5."}],"correct":["c1"],"images":["assets/vr/figure-09.png"],"stem":"Câu 38. Quan sát hình ảnh hãy cho biết muốn lưu đối tượng thành Model 3D ta chọn số ?"},{"id":39,"choices":[{"key":"c1","text":"Collapse Vertices."},{"key":"c2","text":"Weld Vertices."},{"key":"c3","text":"Connect Vertices."},{"key":"c4","text":"Split Vertices."}],"correct":["c1"],"images":[],"stem":"Câu 39. Khi sử dụng các công cụ trong chế độ Vertex, ta muốn nối tất cả các điểm về điểm chính giữa hoặc điểm đầu tiên thì ta chọn chức năng nào ?"},{"id":40,"choices":[{"key":"c1","text":"Subdivide Edge."},{"key":"c2","text":"Extrude Edge."},{"key":"c3","text":"Connect Edge."},{"key":"c4","text":"Insert Edge Loop."}],"correct":["c1"],"images":[],"stem":"Câu 40. Khi sử dụng các công cụ trong chế độ Edge, ta muốn chia một cạnh thành nhiều cạnh thì ta chọn chức năng nào ?"},{"id":41,"choices":[{"key":"c1","text":"Trianqulate Faces."},{"key":"c2","text":"Subdivide Faces."},{"key":"c3","text":"Merge Faces."},{"key":"c4","text":"Flip Face Edge."}],"correct":["c1"],"images":[],"stem":"Câu 41. Khi sử dụng các công cụ trong chế độ Face, ta muốn chia các mặt phẳng được chọn thành các hình tam giác thì ta chọn chức năng nào ?"},{"id":42,"choices":[{"key":"c1","text":"ProBuilderize Object."},{"key":"c2","text":"Subdivide Object."},{"key":"c3","text":"Flip Object Normals."},{"key":"c4","text":"Move Pivot to Center of Object."}],"correct":["c1"],"images":[],"stem":"Câu 42. Muốn lưu đối tượng thành hình khối có sẵn của ProBuilder ta chọn chức năng nào ?"},{"id":43,"choices":[{"key":"c1","text":"Plane"},{"key":"c2","text":"Cube"},{"key":"c3","text":"Spot Light"},{"key":"c4","text":"Quad"}],"correct":["c4"],"images":["assets/vr/figure-10.png"],"stem":"Câu 43. Hãy cho biết đối tượng nào trong hình là Prefab?"},{"id":44,"choices":[{"key":"c1","text":"Plane, Camera, Cube"},{"key":"c2","text":"Camera, Spot Light, Quad"},{"key":"c3","text":"Plane, Cube, Quad"},{"key":"c4","text":"Plane, Cube"}],"correct":["c4"],"images":["assets/vr/figure-10.png"],"stem":"Câu 44. Dựa vào hình hãy cho biết đối tượng nào được tạo từ nhóm 3D Object?"},{"id":45,"choices":[{"key":"c1","text":"Halo"},{"key":"c2","text":"Lens Flare"},{"key":"c3","text":"Visual Effect"},{"key":"c4","text":"Projector"}],"correct":["c1"],"images":["assets/vr/figure-11.png"],"stem":"Câu 45. Để tạo hiệu ứng như trong hình ta có thể thêm thuộc tính trong các hiệu ứng Effects?"},{"id":46,"choices":[{"key":"c1","text":"Transform"},{"key":"c2","text":"Mesh Filter"},{"key":"c3","text":"Mesh Renderer"},{"key":"c4","text":"Collider"}],"correct":["c4"],"images":["assets/vr/figure-12.png"],"stem":"Câu 46. Để thiết lập biến dạng cho đối tượng khi có va chạm xảy ra ta có thể thiết lập trong ?"},{"id":47,"choices":[{"key":"c1","text":"MP3"},{"key":"c2","text":"AIFF"},{"key":"c3","text":"OGG"},{"key":"c4","text":"MIDI"}],"correct":["c4"],"images":[],"stem":"Câu 47. Định dạng âm thanh nào không được Unity hỗ trợ ?"},{"id":48,"choices":[{"key":"c1","text":"Priority"},{"key":"c2","text":"Pitch"},{"key":"c3","text":"Spatial Blend"},{"key":"c4","text":"Reverb Zone Mix"}],"correct":["c4"],"images":["assets/vr/figure-05.png"],"stem":"Câu 48. Để có hiệu ứng âm thanh vọng lại ta có thể điều chỉnh ở thuộc tính nào?"},{"id":49,"choices":[{"key":"c1","text":"Spot"},{"key":"c2","text":"Directional"},{"key":"c3","text":"Point"},{"key":"c4","text":"Area"}],"correct":["c4"],"images":["assets/vr/figure-13.png"],"stem":"Câu 49. Để có hiệu ứng ánh sáng như hình ta có thể chọn ánh sánh kiểu?"},{"id":50,"choices":[{"key":"c1","text":"Dopesheet"},{"key":"c2","text":"Curves"},{"key":"c3","text":"Point"},{"key":"c4","text":"Area"}],"correct":["c2"],"images":["assets/vr/figure-14.png"],"stem":"Câu 50. Để khung timeline của Animation hiển thị như hình ta chọn chế độ hiển thị nào?"},{"id":51,"choices":[{"key":"c1","text":"Clamped Auto"},{"key":"c2","text":"Free Smooth"},{"key":"c3","text":"Flat"},{"key":"c4","text":"Broken"}],"correct":["c2"],"images":["assets/vr/figure-15.png"],"stem":"Câu 51. Để chuyển động của đối tượng mượt mà trong khung timeline tại các điểm ta có thể chọn thuộc tính nào?"},{"id":52,"choices":[{"key":"c1","text":"Clamped Auto"},{"key":"c2","text":"Free Smooth"},{"key":"c3","text":"Flat"},{"key":"c4","text":"Broken"}],"correct":["c4"],"images":["assets/vr/figure-16.png"],"stem":"Câu 52. Để tạo chuyển động rơi của đối tượng theo chiều thẳng đứng và không bị tác động bên ngoài trong khung timeline tại các điểm ta có thể chọn thuộc tính nào?"},{"id":53,"choices":[{"key":"c1","text":"Position.x; Position.y"},{"key":"c2","text":"Position.x; Position.z"},{"key":"c3","text":"Position.y; Position.z"},{"key":"c4","text":"Position.z"}],"correct":["c4"],"images":["assets/vr/figure-17.png"],"stem":"Câu 53. Để tạo chuyển động vật rơi sang phải ta cần thay đổi những thuộc tính nào?"},{"id":54,"choices":[{"key":"c1","text":"Cast Shadows"},{"key":"c2","text":"Receive Shadows"},{"key":"c3","text":"Light Probes"},{"key":"c4","text":"Anchor Override"}],"correct":["c1"],"images":["assets/vr/figure-18.png"],"stem":"Câu 54. Để bỏ bóng đổ của xe trong khung hình ta lựa chọn thay đổi thuộc tính nào trong Mesh Renderer?"},{"id":55,"choices":[{"key":"c1","text":"Position.x; Rotation.z"},{"key":"c2","text":"Position.z; Rotation.y"},{"key":"c3","text":"Position.y; Rotation.x"},{"key":"c4","text":"Position.z; Rotation.x"}],"correct":["c2"],"images":["assets/vr/figure-19.png"],"stem":"Câu 55. Khi xe di chuyển đến vị trí 1 muốn xe quay trái và di chuyển ta cần thay đổi những thuộc tính trong bảng ?"},{"id":56,"choices":[{"key":"c1","text":"Open Asset in Context"},{"key":"c2","text":"Open Asset in Isolation"},{"key":"c3","text":"Unpack"},{"key":"c4","text":"Unpack Compeletly"}],"correct":["c3"],"images":["assets/vr/figure-20.png"],"stem":"Câu 56. Để chỉnh sửa đối tượng đang là Prefab muốn đối tượng trở lại thành đối tượng thông thường (Game Object) ta lựa chọn thuộc tính?"},{"id":57,"choices":[{"key":"c1","text":"*.APK"},{"key":"c2","text":"*.UNI"},{"key":"c3","text":"*.ANDROID"},{"key":"c4","text":".*VR"}],"correct":["c1"],"images":[],"stem":"Câu 57. Khi build 1 ứng dụng bằng Unity để chạy trên hệ điều hành Android ta được file có đuôi?"},{"id":58,"choices":[{"key":"c1","text":"ETC(Default)."},{"key":"c2","text":"ETC2."},{"key":"c3","text":"ASTC."},{"key":"c4","text":"DXT."}],"correct":["c2"],"images":[],"stem":"Câu 58. Để thiết lập chế độ nén các Texture hình ảnh phù hợp thiết bị Oculus, ta chọn?"},{"id":59,"choices":[{"key":"c1","text":"XR Interaction Toolkit."},{"key":"c2","text":"XR Plugin Management."},{"key":"c3","text":"Oculus XR Plugin."},{"key":"c4","text":"Cả 3 gói trên."}],"correct":["c2"],"images":[],"stem":"Câu 59. Để quản lý các Plugin cho VR ta cần download gói nào?"},{"id":60,"choices":[{"key":"c1","text":"Là giao diện lập trình ứng dụng, để xây dựng các chương trình ứng dụng ."},{"key":"c2","text":"Là môi trường dùng soạn thảo viết mã lập trình để phát triển ứng dụng ."},{"key":"c3","text":"Là công cụ cốt lõi dùng để biên dịch mã nguồn thành các mã nhị phân để máy tính hiểu được."},{"key":"c4","text":"Là công cụ cung cấp các thư viện, tài liệu, mẫu template, sample code, tiện ích gỡ rối (debugging), các ghi chú hỗ trợ (documentation) hoặc các tài liệu bổ sung,… để nhà phát triển có thể tích hợp thêm vào phần mềm."}],"correct":["c4"],"images":[],"stem":"Câu 60. SDK là gì?"},{"id":61,"choices":[{"key":"c1","text":"Ios, Android, Linux, tvOS."},{"key":"c2","text":"Ios, Android, Linux, HarmonyOS ."},{"key":"c3","text":"Ios, Android, tvOS, HarmonyOS."},{"key":"c4","text":"Ios, Android, FirefoxOS, ChromeOS."}],"correct":["c1"],"images":[],"stem":"Câu 61. Unity3d có thể build được các nền tảng nào sau đây?"},{"id":62,"choices":[{"key":"c1","text":"File/Build and run."},{"key":"c2","text":"File/Build setting/Build and run."},{"key":"c3","text":"File/build setting/Build."},{"key":"c4","text":"Đáp án 1,2 đúng."}],"correct":["c4"],"images":[],"stem":"Câu 62. Để build 1 chương trình chạy trực tiếp trên điện thoại , ta chọn?"},{"id":63,"choices":[{"key":"c1","text":"Personal, Plus, Pro, Enterprise."},{"key":"c2","text":"Personal, Plus, Pro."},{"key":"c3","text":"Personal, Pro, Enterprise.."},{"key":"c4","text":"Plus, Pro, Enterprise."}],"correct":["c4"],"images":[],"stem":"Câu 63. Người dùng phải trả phí cho những bản Unity nào sau đây?"},{"id":64,"choices":[{"key":"c1","text":"1"},{"key":"c2","text":"2"},{"key":"c3","text":"6"},{"key":"c4","text":"8"}],"correct":["c4"],"images":[],"stem":"Câu 64. Kích hoạt quyền phát triển để tuỳ chỉnh trên Android ta gõ vào màn hình điện thoại mấy lần ?"},{"id":65,"choices":[{"key":"c1","text":"2016"},{"key":"c2","text":"2017"},{"key":"c3","text":"2018"},{"key":"c4","text":"2019"}],"correct":["c4"],"images":[],"stem":"Câu 65. Unity hỗ trợ kính VR từ phiên bản bao nhiêu trở lên?"},{"id":66,"choices":[{"key":"c1","text":"1"},{"key":"c2","text":"2"},{"key":"c3","text":"3"},{"key":"c4","text":"Không giới hạn."}],"correct":["c4"],"images":[],"stem":"Câu 66. Trong phần: Scenes in Build ta có thể Add được bao nhiêu scenes?"},{"id":67,"choices":[{"key":"c1","text":"Các loại kính VR."},{"key":"c2","text":"Các loại hệ điều hành."},{"key":"c3","text":"Phiên bản hệ điều hành Android."},{"key":"c4","text":"Không có đáp án đúng."}],"correct":["c3"],"images":[],"stem":"Câu 67. Minimum API Level trong Project Settings dùng để thiết lập?"},{"id":68,"choices":[{"key":"c1","text":"Là tên 1 chương trình ứng dụng."},{"key":"c2","text":"Là tên 1 công ty phát triển hệ điều hành."},{"key":"c3","text":"Là một chương trình soạn thảo để lập trình trên điện thoại di động."},{"key":"c4","text":"Định dạng tệp được sử dụng bởi hệ điều hành Android để phân phối và cài đặt các ứng dụng di động."}],"correct":["c4"],"images":[],"stem":"Câu 68. APK(Android Package Kit) là gì?"},{"id":69,"choices":[{"key":"c1","text":"Là một hệ điều hành."},{"key":"c2","text":"Là 1 package trên Asset Store Unity."},{"key":"c3","text":"Là bộ phát triển phần mềm tích hợp được Apple phát triển chạy trên hệ điều hành Mac."},{"key":"c4","text":"Là 1 plugin trong Unity."}],"correct":["c3"],"images":[],"stem":"Câu 69. Xcode là gì?"},{"id":70,"choices":[{"key":"c1","text":"Apple."},{"key":"c2","text":"FaceBook."},{"key":"c3","text":"Unity."},{"key":"c4","text":"SpaceX."}],"correct":["c2"],"images":[],"stem":"Câu 70. Oculus là thương hiệu của công ty nào?"},{"id":71,"choices":[{"key":"c1","text":"Java, C#."},{"key":"c2","text":"C, C#."},{"key":"c3","text":"C, C++."},{"key":"c4","text":"C#, JavaScript."}],"correct":["c4"],"images":[],"stem":"Câu 71. Phần mềm Unity có thể sử dụng những ngôn ngữ nào để viết mã lệnh?"},{"id":72,"choices":[{"key":"c1","text":"this.transform"},{"key":"c2","text":"this.transform.position"},{"key":"c3","text":"this.transform.rotation"},{"key":"c4","text":"this.transform.scale"}],"correct":["c2"],"images":[],"stem":"Câu 72. Để di chuyển 1 đối tượng đến vị trí khác ta sử dụng lệnh nào sau đây?"},{"id":73,"choices":[{"key":"c1","text":"this.transform"},{"key":"c2","text":"this.transform.position."},{"key":"c3","text":"this.transform.rotation."},{"key":"c4","text":"this.transform.rotation.up"}],"correct":["c3"],"images":[],"stem":"Câu 73. Để xoay 1 đối tượng ta sử dụng lệnh nào sau đây?"},{"id":74,"choices":[{"key":"c1","text":"this.transform.size"},{"key":"c2","text":"this.transform.scale."},{"key":"c3","text":"this.transform.position."},{"key":"c4","text":"this.transform.rotation."}],"correct":["c2"],"images":[],"stem":"Câu 74. Để chỉnh kích thước của 1 đối tượng ta sử dụng lệnh nào?"},{"id":75,"choices":[{"key":"c1","text":"2 đối tượng đi xuyên qua nhau."},{"key":"c2","text":"2 đối tượng va cHBm vật lý với nhau."},{"key":"c3","text":"Đối tượng mất tương tác vật lý."},{"key":"c4","text":"Không có đáp án đúng."}],"correct":["c1"],"images":[],"stem":"Câu 75. Khi 1 trong 2 đối tượng để IS Trigger = true(hộp checkbox được đánh dấu) sẽ xảy ra sự kiện gì sau va chạm?"},{"id":76,"choices":[{"key":"c1","text":"2 đối tượng đi xuyên qua nhau."},{"key":"c2","text":"2 đối tượng va cHBm vật lý với nhau."},{"key":"c3","text":"Đối tượng mất tương tác vật lý."},{"key":"c4","text":"Không có đáp án đúng."}],"correct":["c2"],"images":[],"stem":"Câu 76. Khi cả 2 đối tượng để IS Trigger = false(hộp checkbox không đánh dấu) sẽ xảy ra sự kiện gì sau va chạm?"},{"id":77,"choices":[{"key":"c1","text":"1"},{"key":"c2","text":"2"},{"key":"c3","text":"3"},{"key":"c4","text":"Vô số lần"}],"correct":["c1"],"images":[],"stem":"Câu 77. Hàm Start được gọi mấy lần trong Unity?"},{"id":78,"choices":[{"key":"c1","text":"1"},{"key":"c2","text":"2"},{"key":"c3","text":"3"},{"key":"c4","text":"Vô số lần."}],"correct":["c4"],"images":[],"stem":"Câu 78. Hàm UpDate được gọi mấy lần trong Unity?"},{"id":79,"choices":[{"key":"c1","text":"Copy vào thư mục Assets của dự án."},{"key":"c2","text":"Kéo thả trực tiếp vào cửa sổ Project của Unity."},{"key":"c3","text":"Cả hai cách trên đều đúng."},{"key":"c4","text":"Không có đáp án đúng."}],"correct":["c3"],"images":[],"stem":"Câu 79. Muốn đưa một tài nguyên (ảnh, âm thanh, mô hình…) tạo ra bởi các phần mềm khác vào Unity ta làm thế nào?"},{"id":80,"choices":[{"key":"c1","text":"1"},{"key":"c2","text":"2"},{"key":"c3","text":"3"},{"key":"c4","text":"Vô số."}],"correct":["c1"],"images":[],"stem":"Câu 80. Một Audio Source có thể tạo được bao nhiêu Audio Clip?"},{"id":81,"choices":[{"key":"c1","text":"1"},{"key":"c2","text":"2"},{"key":"c3","text":"3"},{"key":"c4","text":"Vô số."}],"correct":["c4"],"images":[],"stem":"Câu 81. Nếu bạn sử dụng mã lệnh(Script) để khai báo Audio Source thì 1 đối tượng có thể tạo được bao nhiêu Audio Clip ?"},{"id":82,"choices":[{"key":"c1","text":"*.xcodeproj."},{"key":"c2","text":"*.exe."},{"key":"c3","text":"*.apk."},{"key":"c4","text":"*.jpg."}],"correct":["c1"],"images":[],"stem":"Câu 82. Chương trình tạo ra bởi Unity cho nền tảng iOS có phần mở rộng là gì?"},{"id":83,"choices":[{"key":"c1","text":"*.xcodeproj."},{"key":"c2","text":"*.exe."},{"key":"c3","text":"*.apk."},{"key":"c4","text":"*.jpg."}],"correct":["c3"],"images":[],"stem":"Câu 83. Chương trình tạo ra bởi Unity cho nền tảng Android có phần mở rộng là gì?"},{"id":84,"choices":[{"key":"c1","text":"1 Material duy nhất."},{"key":"c2","text":"Mỗi mặt một Material."},{"key":"c3","text":"Cả hai cách trên như nhau."}],"correct":["c1"],"images":[],"stem":"Câu 84. Khi thiết kế Material cho một đối tượng, giữa việc thiết kế 1 material duy nhất cho tất cả mặt đối tượng (công cụ UV) với việc thiết kế mỗi mặt một Material, phương pháp nào tối ưu hiệu năng thiết bị hơn?"},{"id":85,"choices":[{"key":"c1","text":"Thiết kế địa hình."},{"key":"c2","text":"Thiết kế mô hình."},{"key":"c3","text":"Thiết kế vật liệu."},{"key":"c4","text":"Thiết kế chuyển động."}],"correct":["c1"],"images":[],"stem":"Câu 85. Công cụ Terrain trong Unity dùng để làm gì?"},{"id":86,"choices":[{"key":"c1","text":"3"},{"key":"c2","text":"4"},{"key":"c3","text":"5"},{"key":"c4","text":"6"}],"correct":["c4"],"images":[],"stem":"Câu 86. Có mấy loại liên kết(Constraint) trong Unity?"},{"id":87,"choices":[{"key":"c1","text":"Adaptive Performance."},{"key":"c2","text":"Player."},{"key":"c3","text":"Preset Manager."},{"key":"c4","text":"XR-Plug-in Management."}],"correct":["c2"],"images":["assets/vr/figure-21.png"],"stem":"Câu 87. Để thiết lập tùy chỉnh cho thiết bị đầu ra của sản phẩm, ta chọn mục nào trong hình sau?"},{"id":88,"choices":[{"key":"c1","text":"Adaptive Performance."},{"key":"c2","text":"Player."},{"key":"c3","text":"Preset Manager."},{"key":"c4","text":"XR-Plug-in Management."}],"correct":["c1"],"images":["assets/vr/figure-21.png"],"stem":"Câu 88. Để thiết lập hiển thị các thông số về hiệu năng của thiết bị đâu ra của sản phẩm, ta chọn mục nào trong hình sau?"},{"id":89,"choices":[{"key":"c1","text":"Adaptive Performance."},{"key":"c2","text":"Player."},{"key":"c3","text":"Preset Manager."},{"key":"c4","text":"XR Plug-in Management."}],"correct":["c4"],"images":["assets/vr/figure-21.png"],"stem":"Câu 89. Để xem và quản lý các Plug-in, ta chọmục nào trong hình sau?"},{"id":90,"choices":[{"key":"c1","text":"Directional Light."},{"key":"c2","text":"Point Light."},{"key":"c3","text":"Spot Light."},{"key":"c4","text":"Area Light."}],"correct":["c2"],"images":["assets/vr/figure-22.png"],"stem":"Câu 90. Kiểu ánh sáng trong hình sau là ánh sáng gì trong Unity?"},{"id":91,"choices":[{"key":"c1","text":"Hiệu ứng ánh sáng."},{"key":"c2","text":"Hiệu ứng âm thanh."},{"key":"c3","text":"Hiệu ứng bầu trời."},{"key":"c4","text":"Không có đáp án đúng."}],"correct":["c3"],"images":["assets/vr/figure-23.png"],"stem":"Câu 91. Hình ảnh sau hiển thị chức năng nào?"},{"id":92,"choices":[{"key":"c1","text":"Adaptive Performance."},{"key":"c2","text":"Player."},{"key":"c3","text":"Preset Manager."},{"key":"c4","text":"XR-Plug-in Management."}],"correct":["c3"],"images":["assets/vr/figure-21.png"],"stem":"Câu 92. Để xem và quản lý các thông số đã được lưu trong chương trình, ta chọn mục nào trong hình sau?"},{"id":93,"choices":[{"key":"c1","text":"Edit\\Preference\\Colors."},{"key":"c2","text":"Windows\\Preference\\Colors."},{"key":"c3","text":"Edit\\Preference\\External Tools."},{"key":"c4","text":"Windows\\Preference\\External Tools."}],"correct":["c3"],"images":[],"stem":"Câu 93. Để kết nối Unity với các phần mềm hỗ trợ lập trình ta vào đâu?"},{"id":94,"choices":[{"key":"c1","text":"Edit\\Preference\\Colors."},{"key":"c2","text":"Windows\\Preference\\Colors."},{"key":"c3","text":"Edit\\Preference\\External Tools."},{"key":"c4","text":"Windows\\Preference\\External Tools."}],"correct":["c1"],"images":[],"stem":"Câu 94. Để thay đổi màu hiển thị các công cụ hỗ trợ trong Unity ta vào đâu?"}];
+  const INVALID_QUESTIONS = [];
+  const STORAGE_HISTORY = 'vrQuizHistory_v1';
+  const STORAGE_MISTAKES = 'vrQuizMistakes_v1';
+  const el = (id) => document.getElementById(id);
+  const ui = {
+    gate: el('gate'), app: el('app'), home: el('home'), play: el('play'), results: el('results'),
+    loginForm: el('login-form'), password: el('password-input'), loginError: el('login-error'),
+    countInput: el('custom-count'), wrongOnly: el('wrong-only'), quickCounts: el('quick-counts'),
+    shuffleQ: el('shuffle-questions'), shuffleC: el('shuffle-choices'), history: el('history-list'),
+    modeStats: el('mode-stats'), storageNotice: el('storage-notice'), choiceList: el('choice-list'),
+  };
+  let mode = 'practice';
+  let selectedCount = 10;
+  let history = [];
+  let mistakes = {};
+  let storageWorks = true;
+  let attempt = null;
+  let currentIndex = 0;
+  let reviewIndex = 0;
+  let timerHandle = null;
+  let resultsFilterWrong = false;
+
+  function safeRead(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (_) { storageWorks = false; return fallback; }
+  }
+  function saveStorage() {
+    try {
+      localStorage.setItem(STORAGE_HISTORY, JSON.stringify(history));
+      localStorage.setItem(STORAGE_MISTAKES, JSON.stringify(mistakes));
+      storageWorks = true;
+    } catch (_) { storageWorks = false; }
+    ui.storageNotice.classList.toggle('hidden', storageWorks);
+  }
+  function refreshStorageNotice() { ui.storageNotice.classList.toggle('hidden', storageWorks); }
+  history = safeRead(STORAGE_HISTORY, []);
+  mistakes = safeRead(STORAGE_MISTAKES, {});
+  if (!Array.isArray(history)) history = [];
+  if (!mistakes || typeof mistakes !== 'object' || Array.isArray(mistakes)) mistakes = {};
+
+  try {
+    if (sessionStorage.getItem('vrQuizLoggedIn') === '1') openApp();
+  } catch (_) { /* sessionStorage may be unavailable; the gate still works in memory. */ }
+  refreshStorageNotice();
+
+  ui.loginForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (ui.password.value !== '1') { ui.loginError.textContent = 'Sai mật khẩu'; ui.password.focus(); return; }
+    ui.loginError.textContent = '';
+    try { sessionStorage.setItem('vrQuizLoggedIn', '1'); } catch (_) { /* Continue for this page session. */ }
+    openApp();
+  });
+
+  function openApp() {
+    ui.gate.classList.add('hidden'); ui.app.classList.remove('hidden');
+    buildCountButtons(); renderHome(); showScreen('home');
+  }
+  function showScreen(name) {
+    for (const screen of [ui.home, ui.play, ui.results]) screen.classList.add('hidden');
+    ui[name].classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function formatScore(value) { return value.toFixed(2); }
+  function formatDuration(seconds) {
+    const s = Math.max(0, Math.floor(seconds));
+    return `${Math.floor(s / 60)} phút ${String(s % 60).padStart(2, '0')} giây`;
+  }
+  function formatDate(iso) {
+    try { return new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso)); }
+    catch (_) { return iso; }
+  }
+  function eligibleQuestions() {
+    if (!ui.wrongOnly.checked) return QUESTION_DATA;
+    const ids = new Set(Object.keys(mistakes).filter((id) => Number(mistakes[id]) > 0).map(Number));
+    return QUESTION_DATA.filter((q) => ids.has(q.id));
+  }
+  function buildCountButtons() {
+    ui.quickCounts.replaceChildren();
+    for (const count of [10, 20, 30, 50, 'all']) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = `button count-button ${count === 'all' ? 'all' : ''}`;
+      button.dataset.count = String(count); button.textContent = count === 'all' ? 'Tất cả' : String(count);
+      if (count !== 'all' && count > QUESTION_DATA.length) button.disabled = true;
+      button.setAttribute('aria-pressed', String(count === selectedCount));
+      ui.quickCounts.append(button);
+    }
+  }
+  function updateCountControls() {
+    const limit = eligibleQuestions().length;
+    ui.countInput.max = String(Math.max(1, limit));
+    ui.countInput.disabled = limit === 0;
+    ui.wrongOnly.disabled = Object.values(mistakes).filter((n) => Number(n) > 0).length === 0;
+    el('mistake-count').textContent = `(${Object.values(mistakes).filter((n) => Number(n) > 0).length} câu)`;
+    if (limit) {
+      const n = Math.min(Math.max(1, Number(ui.countInput.value) || 1), limit);
+      ui.countInput.value = String(n); selectedCount = n;
+    }
+    for (const b of ui.quickCounts.querySelectorAll('button')) {
+      const value = b.dataset.count === 'all' ? 'all' : Number(b.dataset.count);
+      b.disabled = value !== 'all' && value > limit;
+      b.setAttribute('aria-pressed', String(value === selectedCount || (value === 'all' && selectedCount === limit)));
+    }
+    el('start-button').disabled = limit === 0;
+  }
+  ui.quickCounts.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-count]'); if (!button) return;
+    const limit = eligibleQuestions().length;
+    selectedCount = button.dataset.count === 'all' ? limit : Math.min(Number(button.dataset.count), limit);
+    ui.countInput.value = String(Math.max(1, selectedCount)); updateCountControls();
+  });
+  ui.countInput.addEventListener('input', () => { selectedCount = Number(ui.countInput.value); updateCountControls(); });
+  ui.wrongOnly.addEventListener('change', () => { selectedCount = Math.min(selectedCount || 10, Math.max(1, eligibleQuestions().length)); ui.countInput.value = String(selectedCount); updateCountControls(); });
+  document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => {
+    mode = button.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+  }));
+
+  function renderHome() {
+    el('valid-count').textContent = String(QUESTION_DATA.length);
+    el('bank-pill').textContent = `📚 ${QUESTION_DATA.length} câu hợp lệ`;
+    el('question-errors').textContent = 'Lưu ý: Câu 21 không có đáp án được đánh dấu trong tài liệu. Quiz tạm chọn B vì Volume = 1 là mức âm lượng tối đa trong Unity. Câu 84 thiếu nội dung đáp án D nên chỉ giữ ba lựa chọn còn lại.';
+    updateCountControls(); renderHistory(); refreshStorageNotice();
+  }
+  function renderHistory() {
+    ui.history.replaceChildren(); ui.modeStats.replaceChildren();
+    for (const key of ['practice', 'exam']) {
+      const items = history.filter((row) => row.mode === key);
+      const best = items.length ? Math.max(...items.map((r) => Number(r.score) || 0)) : null;
+      const avg = items.length ? items.reduce((sum, r) => sum + (Number(r.score) || 0), 0) / items.length : null;
+      const box = document.createElement('div'); box.className = 'stat';
+      box.innerHTML = `<strong>${best === null ? '—' : formatScore(best)}</strong><span>${key === 'practice' ? 'Ôn thi' : 'Thi'} · cao nhất</span><div class="muted small" style="margin-top:5px">Trung bình: ${avg === null ? '—' : formatScore(avg)}</div>`;
+      ui.modeStats.append(box);
+    }
+    if (!history.length) {
+      const empty = document.createElement('p'); empty.className = 'muted small'; empty.textContent = 'Chưa có lần làm bài nào. Hoàn thành một bài để lưu kết quả tại đây.'; ui.history.append(empty); return;
+    }
+    const labels = document.createElement('div'); labels.className = 'history-labels';
+    labels.innerHTML = '<span>Lần làm</span><span>Chế độ</span><span>Câu đúng</span><span>Điểm</span>';
+    ui.history.append(labels);
+    for (const row of [...history].sort((a,b) => new Date(b.at) - new Date(a.at)).slice(0, 15)) {
+      const item = document.createElement('div'); item.className = 'history-item';
+      const date = document.createElement('span'); date.textContent = formatDate(row.at);
+      const modeText = document.createElement('span'); modeText.textContent = row.mode === 'practice' ? 'Ôn thi' : 'Thi';
+      const total = document.createElement('span'); total.textContent = `${row.correct}/${row.total}`;
+      const score = document.createElement('strong'); score.textContent = formatScore(Number(row.score) || 0);
+      item.append(date, modeText, total, score); ui.history.append(item);
+    }
+  }
+  el('clear-history').addEventListener('click', () => {
+    if (!window.confirm('Bạn có chắc muốn xoá toàn bộ lịch sử và danh sách câu hay sai?')) return;
+    history = []; mistakes = {}; saveStorage(); renderHome();
+  });
+
+  function shuffle(items) {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
+    return copy;
+  }
+  function startAttempt(questionSubset = null) {
+    const pool = questionSubset || eligibleQuestions();
+    let picked = pool.slice(0, Math.min(selectedCount || 1, pool.length));
+    if (ui.shuffleQ.checked) picked = shuffle(picked);
+    const questions = picked.map((source) => {
+      const choices = source.choices.map((choice) => ({ ...choice }));
+      return { ...source, choices: ui.shuffleC.checked ? shuffle(choices) : choices };
+    });
+    attempt = { mode, questions, answers: {}, drafts: {}, startedAt: Date.now(), endedAt: null, submitted: false, saved: false };
+    currentIndex = 0; resultsFilterWrong = false;
+    el('play-mode').textContent = mode === 'practice' ? 'Ôn thi · Có phản hồi ngay' : 'Thi · Không tiết lộ đáp án';
+    el('question-grid').classList.toggle('hidden', mode !== 'exam');
+    el('timer').classList.toggle('hidden', mode !== 'exam');
+    if (mode === 'exam') {
+      attempt.secondsLimit = questions.length * 60;
+      attempt.deadline = Date.now() + attempt.secondsLimit * 1000;
+      updateTimer(); timerHandle = window.setInterval(updateTimer, 250);
+    } else { clearInterval(timerHandle); }
+    renderGrid(); renderQuestion(); showScreen('play');
+  }
+  el('start-button').addEventListener('click', () => {
+    const pool = eligibleQuestions();
+    const wanted = Number(ui.countInput.value);
+    if (!pool.length) { window.alert('Chưa có câu sai để ôn.'); return; }
+    if (!Number.isInteger(wanted) || wanted < 1 || wanted > pool.length) { ui.countInput.focus(); return; }
+    selectedCount = wanted; startAttempt();
+  });
+  function updateTimer() {
+    if (!attempt || attempt.mode !== 'exam' || attempt.submitted) return;
+    const remaining = Math.max(0, Math.ceil((attempt.deadline - Date.now()) / 1000));
+    el('timer').textContent = `⏱ ${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
+    if (remaining <= 0) finishAttempt(true);
+  }
+  function renderGrid() {
+    const grid = el('grid-buttons'); grid.replaceChildren();
+    if (!attempt || attempt.mode !== 'exam') return;
+    attempt.questions.forEach((q, i) => {
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'button grid-button'; button.textContent = String(i + 1);
+      button.classList.toggle('done', Object.prototype.hasOwnProperty.call(attempt.answers, q.id)); button.classList.toggle('current', i === currentIndex);
+      button.setAttribute('aria-label', `Tới câu ${i + 1}${button.classList.contains('done') ? ', đã làm' : ', chưa làm'}`);
+      button.addEventListener('click', () => { currentIndex = i; renderQuestion(); }); grid.append(button);
+    });
+  }
+  function currentQuestion() { return attempt.questions[currentIndex]; }
+  function exactCorrect(question, selected) {
+    if (!selected || selected.length !== question.correct.length) return false;
+    const set = new Set(selected); return question.correct.every((id) => set.has(id));
+  }
+  function renderQuestionImage(container, question) {
+    container.replaceChildren();
+    const images = Array.isArray(question.images) ? question.images : [];
+    container.classList.toggle('hidden', images.length === 0);
+    images.forEach((src, index) => {
+      const img = document.createElement('img');
+      img.src = src; img.alt = `Hình ${index + 1} minh họa ${question.stem}`;
+      container.append(img);
+    });
+  }
+  function renderQuestion() {
+    const q = currentQuestion(); if (!q) return;
+    const total = attempt.questions.length;
+    el('question-counter').textContent = `Câu ${currentIndex + 1} / ${total}`;
+    el('question-stem').textContent = q.stem;
+    renderQuestionImage(el('question-image'), q);
+    el('choice-hint').textContent = q.correct.length > 1 ? 'Câu này có nhiều đáp án đúng. Chọn đủ đáp án rồi bấm “Kiểm tra”.' : 'Chọn một đáp án.';
+    el('progress-fill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+    el('play').querySelector('[role="progressbar"]').setAttribute('aria-valuenow', String(Math.round(((currentIndex + 1) / total) * 100)));
+    el('feedback').textContent = ''; el('feedback').className = 'feedback';
+    const saved = attempt.answers[q.id];
+    const draft = attempt.drafts[q.id] || saved || [];
+    const practiceLocked = attempt.mode === 'practice' && Object.prototype.hasOwnProperty.call(attempt.answers, q.id);
+    const feedbackOn = attempt.mode === 'practice' && practiceLocked;
+    ui.choiceList.replaceChildren();
+    q.choices.forEach((choice, i) => {
+      const isChecked = draft.includes(choice.key);
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'choice';
+      button.classList.toggle('selected', isChecked);
+      button.disabled = practiceLocked;
+      button.setAttribute('aria-pressed', String(isChecked));
+      button.setAttribute('role', q.correct.length > 1 ? 'checkbox' : 'radio');
+      if (feedbackOn) {
+        const correct = q.correct.includes(choice.key); const chosen = saved.includes(choice.key);
+        if (correct) button.classList.add('correct'); else if (chosen) button.classList.add('incorrect');
+      }
+      const key = document.createElement('span'); key.className = 'choice-key'; key.textContent = String.fromCharCode(65 + i);
+      const text = document.createElement('span'); text.className = 'choice-text'; text.textContent = choice.text;
+      const icon = document.createElement('span'); icon.className = 'choice-icon';
+      if (feedbackOn && q.correct.includes(choice.key)) icon.textContent = '✓';
+      else if (feedbackOn && saved.includes(choice.key)) icon.textContent = '✗';
+      button.append(key, text, icon);
+      button.addEventListener('click', () => selectChoice(choice.key)); ui.choiceList.append(button);
+    });
+    if (feedbackOn) {
+      const correct = exactCorrect(q, saved); const fb = el('feedback'); fb.textContent = correct ? '✓ Chính xác!' : `✗ Chưa chính xác. Đáp án đúng: ${answerLabels(q)}`; fb.classList.add(correct ? 'good' : 'bad');
+    } else if (attempt.mode === 'exam') {
+      el('feedback').textContent = ''; el('feedback').className = 'feedback';
+    }
+    const multi = q.correct.length > 1;
+    el('check-button').classList.toggle('hidden', !(attempt.mode === 'practice' && multi && !practiceLocked));
+    el('check-button').disabled = !draft.length;
+    el('prev-button').disabled = currentIndex === 0;
+    const next = el('next-button');
+    next.textContent = currentIndex === total - 1 ? (attempt.mode === 'practice' ? 'Xem kết quả' : 'Nộp bài →') : 'Câu tiếp →';
+    next.classList.toggle('primary', true);
+    next.disabled = attempt.mode === 'practice' && !practiceLocked;
+    if (attempt.mode === 'exam') next.disabled = false;
+    if (attempt.mode === 'practice' && currentIndex === total - 1) next.disabled = Object.keys(attempt.answers).length < total;
+    renderGrid();
+  }
+  function selectChoice(choiceKey) {
+    const q = currentQuestion();
+    if (attempt.mode === 'practice' && Object.prototype.hasOwnProperty.call(attempt.answers, q.id)) return;
+    if (q.correct.length > 1) {
+      const draft = new Set(attempt.drafts[q.id] || []);
+      if (draft.has(choiceKey)) draft.delete(choiceKey); else draft.add(choiceKey);
+      attempt.drafts[q.id] = [...draft];
+      if (attempt.mode === 'exam') {
+        if (draft.size) attempt.answers[q.id] = [...draft];
+        else delete attempt.answers[q.id];
+        renderGrid();
+      }
+      renderQuestion(); return;
+    }
+    if (attempt.mode === 'practice') {
+      attempt.answers[q.id] = [choiceKey]; registerMistake(q, attempt.answers[q.id]); renderQuestion();
+    } else {
+      attempt.answers[q.id] = [choiceKey]; renderQuestion();
+    }
+  }
+  el('check-button').addEventListener('click', () => {
+    const q = currentQuestion(); const selected = attempt.drafts[q.id] || [];
+    if (!selected.length) return;
+    attempt.answers[q.id] = [...selected]; registerMistake(q, selected); renderQuestion();
+  });
+  function answerLabels(q) {
+    return q.choices.map((c, i) => q.correct.includes(c.key) ? String.fromCharCode(65 + i) : null).filter(Boolean).join(', ');
+  }
+  function registerMistake(q, selected) {
+    if (!exactCorrect(q, selected)) mistakes[String(q.id)] = (Number(mistakes[String(q.id)]) || 0) + 1;
+    saveStorage();
+  }
+  el('prev-button').addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; renderQuestion(); } });
+  el('next-button').addEventListener('click', () => {
+    if (attempt.mode === 'exam' && currentIndex === attempt.questions.length - 1) { askSubmit(); return; }
+    if (currentIndex < attempt.questions.length - 1) { currentIndex++; renderQuestion(); return; }
+    if (attempt.mode === 'practice') finishAttempt(false);
+  });
+  el('quit-button').addEventListener('click', () => {
+    if (window.confirm('Thoát bài làm và bỏ kết quả hiện tại?')) { clearInterval(timerHandle); attempt = null; renderHome(); showScreen('home'); }
+  });
+  function askSubmit() {
+    const unanswered = attempt.questions.filter((q) => !Object.prototype.hasOwnProperty.call(attempt.answers, q.id)).length;
+    const message = unanswered ? `Bạn còn ${unanswered} câu chưa làm. Vẫn nộp bài?` : 'Nộp bài ngay bây giờ?';
+    if (window.confirm(message)) finishAttempt(false);
+  }
+  function finishAttempt(auto) {
+    if (!attempt || attempt.submitted) return;
+    if (attempt.mode === 'exam' && !auto && currentIndex !== attempt.questions.length - 1) { askSubmit(); return; }
+    attempt.submitted = true; attempt.endedAt = Date.now(); clearInterval(timerHandle);
+    const total = attempt.questions.length;
+    let correct = 0;
+    for (const q of attempt.questions) {
+      const answer = attempt.answers[q.id] || [];
+      if (exactCorrect(q, answer)) correct++;
+      else if (attempt.mode === 'exam') mistakes[String(q.id)] = (Number(mistakes[String(q.id)]) || 0) + 1;
+    }
+    const elapsed = Math.max(0, Math.round((attempt.endedAt - attempt.startedAt) / 1000));
+    const score = total ? Math.round((correct / total) * 1000) / 100 : 0;
+    if (!attempt.saved) {
+      history.unshift({ at: new Date(attempt.endedAt).toISOString(), mode: attempt.mode, total, correct, score, seconds: elapsed });
+      attempt.saved = true; saveStorage();
+    }
+    showResults(correct, total, score, elapsed, auto);
+  }
+  function showResults(correct, total, score, elapsed, auto) {
+    el('result-mode').textContent = attempt.mode === 'practice' ? 'Ôn thi hoàn tất' : 'Bài thi đã nộp';
+    el('result-score').textContent = formatScore(score);
+    el('result-correct').textContent = `${correct} / ${total} câu đúng`;
+    el('result-time').textContent = `Thời gian làm bài: ${formatDuration(elapsed)}${auto ? ' · Đã tự nộp khi hết giờ' : ''}`;
+    el('result-facts').replaceChildren();
+    const wrong = total - correct;
+    for (const text of [`${wrong} câu sai`, attempt.mode === 'exam' ? 'Thang điểm 10' : 'Có lưu lịch sử']) { const pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = text; el('result-facts').append(pill); }
+    const wrongCount = attempt.questions.filter((q) => !exactCorrect(q, attempt.answers[q.id] || [])).length;
+    el('retry-wrong').classList.toggle('hidden', wrongCount === 0);
+    el('wrong-filter-wrap').classList.toggle('hidden', attempt.mode !== 'exam');
+    el('wrong-filter').checked = false; resultsFilterWrong = false; reviewIndex = 0;
+    renderReview(); renderHistory(); showScreen('results');
+  }
+  function visibleReviewQuestions() {
+    if (!resultsFilterWrong) return attempt.questions;
+    return attempt.questions.filter((q) => !exactCorrect(q, attempt.answers[q.id] || []));
+  }
+  function renderReview() {
+    const items = visibleReviewQuestions();
+    if (!items.length) { reviewIndex = 0; el('review-counter').textContent = 'Không có câu sai'; el('review-stem').textContent = 'Bạn đã trả lời đúng tất cả câu hỏi.'; el('review-choices').replaceChildren(); el('review-feedback').textContent = ''; el('review-prev').disabled = true; el('review-next').disabled = true; return; }
+    reviewIndex = Math.min(Math.max(0, reviewIndex), items.length - 1);
+    const q = items[reviewIndex]; const chosen = attempt.answers[q.id] || [];
+    el('review-counter').textContent = `Câu ${attempt.questions.indexOf(q) + 1} / ${attempt.questions.length} · ${exactCorrect(q, chosen) ? 'Đúng' : 'Sai'}`;
+    el('review-stem').textContent = q.stem; renderQuestionImage(el('review-image'), q); el('review-choices').replaceChildren();
+    q.choices.forEach((choice, i) => {
+      const button = document.createElement('div'); button.className = 'choice'; button.style.cursor = 'default';
+      const selected = chosen.includes(choice.key); const correct = q.correct.includes(choice.key);
+      if (correct) button.classList.add('correct'); else if (selected) button.classList.add('incorrect');
+      const key = document.createElement('span'); key.className = 'choice-key'; key.textContent = String.fromCharCode(65 + i);
+      const text = document.createElement('span'); text.className = 'choice-text'; text.textContent = choice.text;
+      const icon = document.createElement('span'); icon.className = 'choice-icon'; icon.textContent = correct ? '✓' : selected ? '✗' : '';
+      button.append(key, text, icon); el('review-choices').append(button);
+    });
+    const answerText = q.choices.map((choice, i) => q.correct.includes(choice.key) ? String.fromCharCode(65 + i) : null).filter(Boolean).join(', ');
+    const selectedText = chosen.length ? chosen.map((key) => String.fromCharCode(65 + q.choices.findIndex((c) => c.key === key))).join(', ') : 'Chưa trả lời';
+    el('review-feedback').textContent = `${exactCorrect(q, chosen) ? '✓ Đúng' : '✗ Sai'} · Bạn chọn: ${selectedText} · Đáp án đúng: ${answerText}`;
+    el('review-feedback').className = `feedback ${exactCorrect(q, chosen) ? 'good' : 'bad'}`;
+    el('review-prev').disabled = reviewIndex === 0; el('review-next').disabled = reviewIndex === items.length - 1;
+  }
+  el('review-prev').addEventListener('click', () => { reviewIndex--; renderReview(); });
+  el('review-next').addEventListener('click', () => { reviewIndex++; renderReview(); });
+  el('wrong-filter').addEventListener('change', () => { resultsFilterWrong = el('wrong-filter').checked; reviewIndex = 0; renderReview(); });
+  el('retry-wrong').addEventListener('click', () => {
+    const wrongQuestions = attempt.questions.filter((q) => !exactCorrect(q, attempt.answers[q.id] || []));
+    if (!wrongQuestions.length) return;
+    mode = 'practice'; selectedCount = wrongQuestions.length; ui.countInput.value = String(selectedCount); ui.wrongOnly.checked = false; startAttempt(wrongQuestions);
+  });
+  el('result-home').addEventListener('click', () => { attempt = null; renderHome(); showScreen('home'); });
+  </script>
+</body>
+</html>
