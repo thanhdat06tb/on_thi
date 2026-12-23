@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Quiz ôn tập · Bảo mật</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f6fa;
+      --surface: #fff;
+      --surface-2: #f8f9fc;
+      --text: #202337;
+      --muted: #666b80;
+      --line: #e4e6ef;
+      --accent: #5149d8;
+      --accent-soft: #efefff;
+      --green: #177847;
+      --green-bg: #e8f7ef;
+      --red: #b63743;
+      --red-bg: #fff0f0;
+      --shadow: 0 18px 50px rgba(36, 39, 74, .08);
+      --radius: 20px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #11131a; --surface: #1a1d27; --surface-2: #222633; --text: #f2f3fb;
+        --muted: #a9aec1; --line: #323747; --accent: #aaa5ff; --accent-soft: #2b2a49;
+        --green: #8ce1b2; --green-bg: #193528; --red: #ff9ca4; --red-bg: #3a2228;
+        --shadow: 0 18px 50px rgba(0, 0, 0, .22);
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .shell { width: min(100% - 28px, 980px); margin-inline: auto; }
+    .topbar { padding: 20px 0 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -.02em; }
+    .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; color: #fff; background: linear-gradient(145deg, #6963ef, #433bb9); font-size: 20px; }
+    .brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .screen { padding: 22px 0 44px; }
+    .hidden { display: none !important; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .gate-wrap { min-height: calc(100vh - 85px); display: grid; place-items: center; padding: 20px 0 50px; }
+    .gate { width: min(100%, 430px); padding: 32px; }
+    h1,h2,h3,p { margin-top: 0; }
+    h1 { margin-bottom: 10px; font-size: clamp(26px, 5vw, 34px); letter-spacing: -.04em; line-height: 1.13; }
+    h2 { margin-bottom: 8px; font-size: clamp(21px, 4vw, 27px); letter-spacing: -.025em; }
+    h3 { margin-bottom: 8px; font-size: 17px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; line-height: 1.55; }
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .field-label { display: block; margin: 19px 0 8px; font-weight: 700; font-size: 14px; }
+    input[type="password"], input[type="number"] { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); outline: none; }
+    input:focus-visible, button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 2px; }
+    .button { min-height: 46px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; font-weight: 750; transition: transform .12s ease, border-color .12s ease, background .12s ease; }
+    .button:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent); }
+    .button:disabled { cursor: not-allowed; opacity: .48; }
+    .button.primary { border-color: transparent; color: #fff; background: var(--accent); }
+    @media (prefers-color-scheme: dark) { .button.primary { color: #17152f; } }
+    .button.subtle { background: var(--surface-2); }
+    .button.danger { color: var(--red); }
+    .button.full { width: 100%; margin-top: 16px; }
+    .error-msg { min-height: 20px; margin: 8px 0 0; color: var(--red); font-size: 14px; font-weight: 700; }
+    .notice { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; color: var(--muted); background: var(--surface-2); font-size: 13px; }
+    .hero { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin: 8px 0 22px; }
+    .hero p { max-width: 590px; margin: 0; line-height: 1.55; color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .home-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(260px, .95fr); gap: 16px; align-items: start; }
+    .panel { padding: 22px; }
+    .setting-group { margin-top: 20px; }
+    .setting-title { margin-bottom: 10px; font-size: 14px; font-weight: 800; }
+    .segmented, .quick-counts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg-button { min-height: 42px; padding: 8px 14px; border-radius: 11px; }
+    .seg-button[aria-pressed="true"], .count-button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    .count-button { min-width: 56px; min-height: 42px; padding: 8px 12px; border-radius: 11px; }
+    .count-button.all { min-width: 88px; }
+    .custom-count { margin-top: 10px; }
+    .toggle-list { display: grid; gap: 11px; }
+    .toggle { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; line-height: 1.4; }
+    .toggle input { width: 19px; height: 19px; flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--accent); }
+    .toggle span { font-size: 14px; font-weight: 650; }
+    .divider { height: 1px; margin: 20px 0; background: var(--line); }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+    .stat { padding: 13px; background: var(--surface-2); border-radius: 13px; }
+    .stat strong { display: block; font-size: 21px; letter-spacing: -.03em; }
+    .stat span { color: var(--muted); font-size: 12px; }
+    .history-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .history-list { display: grid; gap: 9px; margin-top: 14px; }
+    .history-item { display: grid; grid-template-columns: 1.2fr .7fr .55fr .65fr; gap: 10px; align-items: center; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; }
+    .history-item strong { font-size: 14px; }
+    .history-labels { color: var(--muted); font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+    .warning-note { margin-top: 16px; padding: 13px 14px; border: 1px solid color-mix(in srgb, #d2912f 34%, var(--line)); border-radius: 13px; background: color-mix(in srgb, #f7c566 12%, var(--surface)); font-size: 13px; line-height: 1.5; }
+    .play-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .play-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .timer { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .progress-track { height: 8px; margin: 10px 0 21px; overflow: hidden; border-radius: 99px; background: var(--line); }
+    .progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #625bef, #8a85ff); transition: width .2s ease; }
+    .question-card { padding: clamp(18px, 4vw, 30px); }
+    .question-stem { margin: 10px 0 20px; white-space: pre-line; font-size: clamp(18px, 3vw, 22px); font-weight: 730; line-height: 1.55; overflow-wrap: anywhere; }
+    .choice-list { display: grid; gap: 10px; }
+    .choice { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 54px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-align: left; cursor: pointer; line-height: 1.5; transition: border-color .12s ease, background .12s ease; }
+    .choice:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-2); }
+    .choice.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .choice.correct { border-color: var(--green); background: var(--green-bg); }
+    .choice.incorrect { border-color: var(--red); background: var(--red-bg); }
+    .choice:disabled { cursor: default; opacity: 1; }
+    .choice-key { width: 27px; height: 27px; flex: 0 0 27px; display: grid; place-items: center; border-radius: 9px; color: var(--muted); background: var(--surface-2); font-size: 12px; font-weight: 850; }
+    .choice.selected .choice-key { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+    .choice.correct .choice-key { color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--surface)); }
+    .choice.incorrect .choice-key { color: var(--red); background: color-mix(in srgb, var(--red) 12%, var(--surface)); }
+    .choice-text { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .choice-icon { min-width: 22px; font-weight: 900; text-align: center; }
+    .feedback { min-height: 24px; margin: 14px 0 0; font-weight: 800; }
+    .feedback.good { color: var(--green); }
+    .feedback.bad { color: var(--red); }
+    .play-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+    .play-actions .right-actions { display: flex; gap: 9px; }
+    .question-grid { margin-top: 18px; padding: 15px; }
+    .grid-title { margin-bottom: 10px; font-size: 13px; font-weight: 800; }
+    .grid-buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 7px; }
+    .grid-button { min-width: 38px; min-height: 38px; padding: 4px; border-radius: 10px; font-size: 12px; }
+    .grid-button.done { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--accent-soft); }
+    .grid-button.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .result-hero { padding: 24px; margin-bottom: 16px; }
+    .score-row { display: flex; align-items: center; gap: 18px; margin: 16px 0; }
+    .score-circle { width: 88px; height: 88px; flex: 0 0 88px; display: grid; place-items: center; border: 5px solid var(--accent-soft); border-radius: 50%; color: var(--accent); font-size: 23px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .result-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .result-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .review-card { padding: clamp(18px, 4vw, 28px); }
+    .review-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+    .footnote { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    @media (max-width: 720px) {
+      .home-grid { grid-template-columns: 1fr; }
+      .hero { align-items: flex-start; flex-direction: column; }
+      .history-item { grid-template-columns: 1fr 1fr; }
+      .history-labels { display: none; }
+      .play-head { align-items: flex-start; }
+      .question-grid { padding: 12px; }
+    }
+    @media (max-width: 420px) {
+      .shell { width: min(100% - 20px, 980px); }
+      .screen { padding-top: 15px; }
+      .panel { padding: 17px; }
+      .gate { padding: 24px 20px; }
+      .choice { gap: 9px; padding: 12px; }
+      .play-actions { flex-direction: column-reverse; }
+      .play-actions > .button, .right-actions, .right-actions .button { width: 100%; }
+      .right-actions { display: grid !important; grid-template-columns: 1fr 1fr; }
+      .score-row { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar shell">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">✓</div><div>Học trắc nghiệm<small>Bảo mật thông tin</small></div></div>
+  </header>
+
+  <section id="gate" class="gate-wrap shell" aria-labelledby="gate-title">
+    <div class="gate card">
+      <div class="eyebrow">Khu vực học tập</div>
+      <h1 id="gate-title" style="margin-top:10px">Nhập mật khẩu để bắt đầu</h1>
+      <p class="muted">Bài quiz ôn tập môn Bảo mật thông tin.</p>
+      <form id="login-form">
+        <label class="field-label" for="password-input">Mật khẩu</label>
+        <input id="password-input" type="password" inputmode="numeric" autocomplete="current-password" aria-describedby="login-error" required>
+        <p id="login-error" class="error-msg" role="alert"></p>
+        <button class="button primary full" type="submit">Vào học</button>
+      </form>
+      <p class="footnote">Mật khẩu chỉ là lớp khóa cơ bản ở trình duyệt.</p>
+    </div>
+  </section>
+
+  <div id="app" class="hidden">
+    <main id="home" class="screen shell">
+      <div class="hero">
+        <div><div class="eyebrow">Bộ đề Bảo mật</div><h1 style="margin-top:8px">Sẵn sàng luyện tập?</h1><p><span id="valid-count"></span> câu hợp lệ được nạp. Chọn chế độ và số câu để bắt đầu.</p></div>
+        <div class="pill" id="bank-pill">📚 Ngân hàng câu hỏi</div>
+      </div>
+      <div id="storage-notice" class="notice hidden" role="status">Trình duyệt không cho lưu cục bộ. Lịch sử hiện chỉ còn trong phiên này.</div>
+      <div class="home-grid">
+        <section class="panel card" aria-labelledby="setup-heading">
+          <h2 id="setup-heading">Thiết lập bài làm</h2>
+          <div class="setting-group">
+            <div class="setting-title">Chế độ</div>
+            <div class="segmented" role="group" aria-label="Chế độ làm bài">
+              <button type="button" class="button seg-button" data-mode="practice" aria-pressed="true">Ôn thi</button>
+              <button type="button" class="button seg-button" data-mode="exam" aria-pressed="false">Thi</button>
+            </div>
+          </div>
+          <div class="setting-group">
+            <div class="setting-title">Số câu</div>
+            <div id="quick-counts" class="quick-counts" aria-label="Chọn nhanh số câu"></div>
+            <label for="custom-count" class="field-label custom-count">Hoặc nhập số câu</label>
+            <input id="custom-count" type="number" inputmode="numeric" min="1" value="10">
+            <label class="toggle" style="margin-top:12px"><input id="wrong-only" type="checkbox"><span>Ôn các câu hay sai <span class="muted" id="mistake-count"></span></span></label>
+          </div>
+          <div class="divider"></div>
+          <div class="setting-group" style="margin-top:0">
+            <div class="setting-title">Thứ tự câu hỏi và đáp án</div>
+            <div class="toggle-list">
+              <label class="toggle"><input id="shuffle-questions" type="checkbox" checked><span>Xáo trộn câu hỏi</span></label>
+              <label class="toggle"><input id="shuffle-choices" type="checkbox" checked><span>Xáo trộn đáp án</span></label>
+            </div>
+          </div>
+          <button id="start-button" class="button primary full" type="button">Bắt đầu</button>
+          <div id="question-errors" class="warning-note"></div>
+        </section>
+
+        <section class="panel card" aria-labelledby="history-heading">
+          <div class="history-head"><div><div class="eyebrow">Tiến độ của bạn</div><h2 id="history-heading" style="margin-top:5px">Lịch sử</h2></div><button id="clear-history" class="button danger subtle" type="button">Xoá lịch sử</button></div>
+          <div id="mode-stats" class="stats"></div>
+          <div class="divider"></div>
+          <div id="history-list" class="history-list"></div>
+          <p class="footnote">Điểm được tính theo thang 10. Câu làm sai được ghi nhớ để bạn có thể ôn lại.</p>
+        </section>
+      </div>
+    </main>
+
+    <main id="play" class="screen shell hidden">
+      <div class="play-head"><div class="play-meta"><span id="play-mode" class="pill"></span><span id="timer" class="pill timer hidden" aria-live="off"></span></div><button id="quit-button" class="button subtle" type="button">Về màn hình chính</button></div>
+      <div class="progress-track" role="progressbar" aria-label="Tiến độ bài làm" aria-valuemin="0" aria-valuemax="100"><div id="progress-fill" class="progress-fill"></div></div>
+      <section class="question-card card" aria-live="polite">
+        <div id="question-counter" class="eyebrow"></div>
+        <div id="question-stem" class="question-stem"></div>
+        <p id="choice-hint" class="muted small"></p>
+        <div id="choice-list" class="choice-list"></div>
+        <p id="feedback" class="feedback" role="status"></p>
+        <div class="play-actions">
+          <button id="prev-button" class="button" type="button">← Câu trước</button>
+          <div class="right-actions"><button id="check-button" class="button primary hidden" type="button">Kiểm tra</button><button id="next-button" class="button primary" type="button">Câu tiếp →</button></div>
+        </div>
+      </section>
+      <section id="question-grid" class="question-grid card hidden" aria-label="Lưới điều hướng câu hỏi"><div class="grid-title">Nhảy tới câu</div><div id="grid-buttons" class="grid-buttons"></div></section>
+    </main>
+
+    <main id="results" class="screen shell hidden">
+      <section class="result-hero card">
+        <div class="eyebrow" id="result-mode"></div><h1 style="margin-top:8px">Kết quả bài làm</h1>
+        <div class="score-row"><div class="score-circle" id="result-score"></div><div><h2 id="result-correct"></h2><p id="result-time" class="muted" style="margin:0"></p></div></div>
+        <div class="result-facts" id="result-facts"></div>
+        <button id="retry-wrong" class="button primary" style="margin-top:16px" type="button">Làm lại các câu sai</button>
+        <button id="result-home" class="button subtle" style="margin:16px 0 0 8px" type="button">Màn hình chính</button>
+      </section>
+      <div class="result-controls"><h2 style="margin:0">Xem lại câu hỏi</h2><label class="toggle" id="wrong-filter-wrap"><input id="wrong-filter" type="checkbox"><span>Chỉ xem câu sai</span></label></div>
+      <section class="review-card card">
+        <div id="review-counter" class="eyebrow"></div><div id="review-stem" class="question-stem"></div><div id="review-choices" class="choice-list"></div><p id="review-feedback" class="feedback"></p>
+        <div class="review-nav"><button id="review-prev" class="button" type="button">← Câu trước</button><button id="review-next" class="button primary" type="button">Câu tiếp →</button></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  'use strict';
+  const QUESTION_DATA = [{"id":1,"stem":"Câu 1. An toàn máy tính là gì?","choices":[{"key":"c1","text":"Là tập hợp các công cụ thiết kế để bảo vệ dữ liệu và trống Hacker"},{"key":"c2","text":"Là bảo vệ máy tính khỏi mất mát dữ liệu"},{"key":"c3","text":"Là bảo vệ máy tính khỏi Virus ."},{"key":"c4","text":"Là những phần mềm trống Hacker."}],"correct":["c1"]},{"id":2,"stem":"Câu 2. An toàn mạng là gì?","choices":[{"key":"c1","text":"Là tập hợp các công cụ thiết kế để bảo vệ dữ liệu và trống Hacker"},{"key":"c2","text":"Là các phương tiện bảo vệ mạng khi truyền chúng."},{"key":"c3","text":"Là các phương tiện bảo vệ dữ liệu khi truyền chúng trên tập các mạng liên kết với nhau."},{"key":"c4","text":"Là những phần mềm trống Hacker."}],"correct":["c2"]},{"id":3,"stem":"Câu 3. An toàn Internet  là gì?","choices":[{"key":"c1","text":"Là các phương tiện bảo vệ dữ liệu khi truyền chúng trên tập các mạng liên kết với nhau."},{"key":"c2","text":"Là các phương tiện bảo vệ mạng khi truyền chúng."},{"key":"c3","text":"Là tập hợp các công cụ thiết kế để bảo vệ dữ liệu và trống Hacker ."},{"key":"c4","text":"Là những phần mềm trống Hacker."}],"correct":["c1"]},{"id":4,"stem":"Câu 4. Hiểm họa vô tình là gì?","choices":[{"key":"c1","text":"Là khi người dùng khởi động hệ thống ở chế độ đặc quyền, có thể tuỳ ý chỉnh sửa hệ thống. Sau đó không chuyển sang chế độ thông thường, vô tình kẻ xấu lợi dụng."},{"key":"c2","text":"Quên không đặt Password."},{"key":"c3","text":"Quên không tắt phần máy."},{"key":"c4","text":"Vô tình để lộ thông tin."}],"correct":["c1"]},{"id":5,"stem":"Câu 5. Hiểm họa cố ý là gì?","choices":[{"key":"c1","text":"Cố tình gây mất mất dữ liệu."},{"key":"c2","text":"Cố tình lấy cắp dữ liệu."},{"key":"c3","text":"Cố tình để lộ thông tin."},{"key":"c4","text":"Cố tình truy nhập hệ thống trái phép."}],"correct":["c4"]},{"id":6,"stem":"Câu 6. Hiểm họa thụ động là gì?","choices":[{"key":"c1","text":"Là việc sửa đổi thông tin, thay đổi tình trạng hoặc hoạt động của hệ thống."},{"key":"c2","text":"Cố tình truy nhập hệ thống trái phép."},{"key":"c3","text":"Là hiểm họa nhưng chưa hoặc không tác động trực tiếp lên hệ thống."},{"key":"c4","text":"Vô tình để lộ thông tin."}],"correct":["c3"]},{"id":7,"stem":"Câu 7.  Hiểm họa chủ động là gì?","choices":[{"key":"c1","text":"Cố tình truy nhập hệ thống trái phép."},{"key":"c2","text":"Là việc sửa đổi thông tin, thay đổi tình trạng hoặc hoạt động của hệ thống."},{"key":"c3","text":"Là hiểm họa nhưng chưa hoặc không tác động trực tiếp lên hệ thống."},{"key":"c4","text":"Cố tình để lộ thông tin."}],"correct":["c2"]},{"id":9,"stem":"Câu 9. Tấn công chủ động là?","choices":[{"key":"c1","text":"Là quá trình do thám, theo dõi đường truyền để nhận được nội dung bản tin hoặc theo dõi luồng truyền tin."},{"key":"c2","text":"Là thay đổi luồng dữ liệu để:giả mạo một người nào đó, lặp lại bản tin trước, thay đổi bản tin khi truyền, từ chối dịch vụ."},{"key":"c3","text":"Là một thực thể tấn công giả danh một thực thể khác."},{"key":"c4","text":"Là phưng thức tấn công làm cho thông tin được gửi đi nhiều lần, gay ra các tác động tiêu cực."}],"correct":["c2"]},{"id":10,"stem":"Câu 10. Tấn công giả mạo là?","choices":[{"key":"c1","text":"Là quá trình do thám, theo dõi đường truyền để nhận được nội dung bản tin hoặc theo dõi luồng truyền tin."},{"key":"c2","text":"Là thay đổi luồng dữ liệu để:giả mạo một người nào đó, lặp lại bản tin trước, thay đổi bản tin khi truyền, từ chối dịch vụ."},{"key":"c3","text":"Là một thực thể tấn công giả danh một thực thể khác."},{"key":"c4","text":"Là phưng thức tấn công làm cho thông tin được gửi đi nhiều lần, gay ra các tác động tiêu cực."}],"correct":["c3"]},{"id":11,"stem":"Câu 11. Tấn công chuyển tiếp là?","choices":[{"key":"c1","text":"Là một thực thể tấn công giả danh một thực thể khác."},{"key":"c2","text":"Là phưng thức tấn công làm cho thông tin được gửi đi nhiều lần, gay ra các tác động tiêu cực."},{"key":"c3","text":"Là thay đổi luồng dữ liệu để:giả mạo một người nào đó, lặp lại bản tin trước, thay đổi bản tin khi truyền, từ chối dịch vụ."},{"key":"c4","text":"Là việc nghe trộm, thu chặn, giả mạo người dùng hợp pháp vượt quyền hoặc  lách qua các cơ chế kiểm soát truy cập."}],"correct":["c2"]},{"id":12,"stem":"Câu 12. Tấn công sửa đổi là?","choices":[{"key":"c1","text":"Là phưng thức tấn công làm cho thông tin được gửi đi nhiều lần, gay ra các tác động tiêu cực."},{"key":"c2","text":"Là hình thức tấn công khiến một thực thể không thực hiện được chức năng của mình gây cản trở cho thực thể khác thực hiện chức năng của nó."},{"key":"c3","text":"Là một thực thể tấn công giả danh một thực thể khác."},{"key":"c4","text":"Là hình thức tấn công làm nội dung của thông tin bị sửa đổi nhưng không bị phát hiện."}],"correct":["c4"]},{"id":13,"stem":"Câu 13. Tấn công từ chối dịch vụ là?","choices":[{"key":"c1","text":"Là phưng thức tấn công làm cho thông tin được gửi đi nhiều lần, gay ra các tác động tiêu cực."},{"key":"c2","text":"Là một thực thể tấn công giả danh một thực thể khác."},{"key":"c3","text":"Là hình thức tấn công khiến một thực thể không thực hiện được chức năng của mình gây cản trở cho thực thể khác thực hiện chức năng của nó."},{"key":"c4","text":"Là việc nghe trộm, thu chặn, giả mạo người dùng hợp pháp vượt quyền hoặc  lách qua các cơ chế kiểm soát truy cập."}],"correct":["c3"]},{"id":14,"stem":"Câu 14. Tấn công từ bên trong hệ thống là?","choices":[{"key":"c1","text":"Là phưng thức tấn công làm cho thông tin được gửi đi nhiều lần, gay ra các tác động tiêu cực."},{"key":"c2","text":"Là khi người dùng hợp pháp vô tình hoặc cố ý can thiệp hệ thống trái phép."},{"key":"c3","text":"Là một thực thể tấn công giả danh một thực thể khác."},{"key":"c4","text":"Là việc nghe trộm, thu chặn, giả mạo người dùng hợp pháp vượt quyền hoặc  lách qua các cơ chế kiểm soát truy cập."}],"correct":["c2"]},{"id":15,"stem":"Câu 15. Tấn công từ bên ngoài hệ thống là?","choices":[{"key":"c1","text":"Là hình thức tấn công khiến một thực thể không thực hiện được chức năng của mình gây cản trở cho thực thể khác thực hiện chức năng của nó."},{"key":"c2","text":"Là khi người dùng hợp pháp vô tình hoặc cố ý can thiệp hệ thống trái phép."},{"key":"c3","text":"Là phưng thức tấn công làm cho thông tin được gửi đi nhiều lần, gay ra các tác động tiêu cực."},{"key":"c4","text":"Là việc nghe trộm, thu chặn, giả mạo người dùng hợp pháp vượt quyền hoặc  lách qua các cơ chế kiểm soát truy cập."}],"correct":["c4"]},{"id":16,"stem":"Câu 16. Kiến trúc của 1 hệ bảo mật cơ sở dữ liệu gồm các thành phần nào?","choices":[{"key":"c1","text":"Triggers, Views, Extended Stored Procedures, Database Policy Enforcing Modulo, Security Database, Security Services, Management Console."},{"key":"c2","text":"Triggers, Views, Database Policy Enforcing Modulo, Security Database, Security Services, Management Console."},{"key":"c3","text":"Triggers, Extended Stored Procedures, Database Policy Enforcing Modulo, Security Database, Security Services."},{"key":"c4","text":"Views, Extended Stored Procedures, Database Policy Enforcing Modulo, Security Services, Management Console."}],"correct":["c1"]},{"id":17,"stem":"Câu 17. Vai trò của Triggers trong kiến trúc của 1 hệ bảo mật cơ sở dữ liệu là:","choices":[{"key":"c1","text":"Được sử dụng để lấy dữ liệu đến từ các câu lệnh INSERT, UPDATE (để mã hóa)."},{"key":"c2","text":"Được sử dụng để lấy dữ liệu đến từ các câu lệnh SELECT (để giải mã)."},{"key":"c3","text":"Được sử dụng  để kích hoạt các dịch vụ được cung cấp bởi Modulo DBPEM từ trong môi trường của hệ quản tri CSDL."},{"key":"c4","text":"Được sử dụng để cung cấp các dịch vụ mã hóa/giải mã dữ liệu gửi đến từ các Extended Stored Procedures và thực hiện việc kiểm tra quyền truy xuất của người dùng (dựa trên các chính sách bảo mật được lưu trữ trong CSDL về quyền bảo mật)."}],"correct":["c1","c3"]},{"id":18,"stem":"Câu 18: Để sử dụng chức năng S/MIME của ứng dụng e-mail client, chúng ta cần điều kiện gì?","choices":[{"key":"c1","text":"Chỉ cần có phần mềm quản lý thư điện tử."},{"key":"c2","text":"Không cần điều kiện gì, nó là plug-in có sẵn."},{"key":"c3","text":"Phải có chứng chỉ S/MIME."},{"key":"c4","text":"Phải có khóa cá nhân và lưu khóa công khai của Mail Server."}],"correct":["c3"]},{"id":19,"stem":"Câu 19: Secure Multipurpose Internet Mail Extensions (S/MINE) được thiết kế để mã hóa theo mô hình nào?","choices":[{"key":"c1","text":"Client-to-Client."},{"key":"c2","text":"Server-to-Server."},{"key":"c3","text":"Client-to-Server."},{"key":"c4","text":"Server-to-Client."}],"correct":["c1"]},{"id":20,"stem":"Câu 20: Trong gửi e-mail an toàn sử dụng mã hóa end-to-end, kiểu mã hóa này nghĩa là gì?","choices":[{"key":"c1","text":"E-mail phải được mã hóa trước khi rời khỏi máy tính người gửi và không thể được giải mã cho đến khi e-mail đến hệ thống của người nhận."},{"key":"c2","text":"E-mail phải được mã hóa trước khi rời khỏi máy tính người gửi và được giải mã khi e-mail đến máy chủ thư của người nhận."},{"key":"c3","text":"E-mail phải được mã hóa trên máy chủ thư của người gửi và được giải mã khi e-mail đến máy chủ thư của người nhận."},{"key":"c4","text":"E-mail phải được mã hóa trước khi rời khỏi máy tính người gửi và được giải mã trên máy chủ thư, sau đó được chuyển."}],"correct":["c1"]},{"id":21,"stem":"Câu 21. Vai trò của Securyty Databace trong kiến trúc của 1 hệ bảo mật cơ sở dữ liệu là:","choices":[{"key":"c1","text":"Được sử dụng để lưu trữ các chính sách bảo mật và các khóa giải mã"},{"key":"c2","text":"Được sử dụng để lấy dữ liệu đến từ các câu lệnh SELECT (để giải mã)."},{"key":"c3","text":"Được sử dụng  để  thực hiện việc bảo vệ các khóa giải mã được lưu trong CSDL bảo mật."},{"key":"c4","text":"Được sử dụng để cập nhật thông tin lưu trong CSDL bảo mật (chủ yếu là soạn thảo các chính sách bảo mật) và thực hiện thao tác bảo vệ một trường nào đó trong CSDL để đảm bảo tối đa tính bảo mật, thông tin được trao đổi."}],"correct":["c1"]},{"id":22,"stem":"Câu 22. Vai trò của Security Services trong kiến trúc của 1 hệ bảo mật cơ sở dữ liệu là:","choices":[{"key":"c1","text":"Được sử dụng để lưu trữ các chính sách bảo mật và các khóa giải mã"},{"key":"c2","text":"Được sử dụng để lấy dữ liệu đến từ các câu lệnh SELECT (để giải mã)."},{"key":"c3","text":"Được sử dụng  để  thực hiện việc bảo vệ các khóa giải mã được lưu trong CSDL bảo mật."},{"key":"c4","text":"Được sử dụng để cập nhật thông tin lưu trong CSDL bảo mật (chủ yếu là soạn thảo các chính sách bảo mật) và thực hiện thao tác bảo vệ một trường nào đó trong CSDL để đảm bảo tối đa tính bảo mật, thông tin được trao đổi."}],"correct":["c3"]},{"id":23,"stem":"Câu 23. Vai trò của Management Console trong kiến trúc của 1 hệ bảo mật cơ sở dữ liệu là:","choices":[{"key":"c1","text":"Được sử dụng để lưu trữ các chính sách bảo mật và các khóa giải mã"},{"key":"c2","text":"Được sử dụng để lấy dữ liệu đến từ các câu lệnh SELECT (để giải mã)."},{"key":"c3","text":"Được sử dụng  để  thực hiện việc bảo vệ các khóa giải mã được lưu trong CSDL bảo mật."},{"key":"c4","text":"Được sử dụng để cập nhật thông tin lưu trong CSDL bảo mật (chủ yếu là soạn thảo các chính sách bảo mật) và thực hiện thao tác bảo vệ một trường nào đó trong CSDL để đảm bảo tối đa tính bảo mật, thông tin được trao đổi."}],"correct":["c4"]},{"id":24,"stem":"Câu 24. Mật mã (Cryptography) là ngành khoa học:","choices":[{"key":"c1","text":"Nghiên cứu các kỹ thuật toán học nhằm cung cấp các dịch vụ bảo vệ thông tin."},{"key":"c2","text":"Nghiên cứu các phương pháp để đảm bảo an toàn thông tin mạng."},{"key":"c3","text":"Nghiên cứu các thuật toán giúp mã hóa thông tin."},{"key":"c4","text":"Nghiên cứu các phương pháp mã hóa thông tin."}],"correct":["c1"]},{"id":25,"stem":"Câu 25. Bảo mật thông tin (Secrecy) là:","choices":[{"key":"c1","text":"Đảm bảo thông tin được giữ bí mật."},{"key":"c2","text":"Đảm bảo tính toàn vẹn thông tin trong liên lạc hoặc giúp phát hiện rằng thông tin đã bị sửa đổi."},{"key":"c3","text":"Đảm bảo tính xác thực các đối tác trong liên lạc và xác thực nội dung thông tin trong liên lạc."},{"key":"c4","text":"Đảm bảo một đối tác bất kỳ trong hệ thống không thể từ chối trách nhiệm về hành động mà mình đã thực hiện"}],"correct":["c1"]},{"id":26,"stem":"Câu 26. Toàn vẹn thông tin (Integrity) là:","choices":[{"key":"c1","text":"Đảm bảo thông tin được giữ bí mật."},{"key":"c2","text":"Đảm bảo tính toàn vẹn thông tin trong liên lạc hoặc giúp phát hiện rằng thông tin đã bị sửa đổi."},{"key":"c3","text":"Đảm bảo tính xác thực các đối tác trong liên lạc và xác thực nội dung thông tin trong liên lạc."},{"key":"c4","text":"Đảm bảo một đối tác bất kỳ trong hệ thống không thể từ chối trách nhiệm về hành động mà mình đã thực hiện"}],"correct":["c2"]},{"id":27,"stem":"Câu 27. Xác thực (Authentication) là:","choices":[{"key":"c1","text":"Đảm bảo thông tin được giữ bí mật."},{"key":"c2","text":"Đảm bảo tính toàn vẹn thông tin trong liên lạc hoặc giúp phát hiện rằng thông tin đã bị sửa đổi."},{"key":"c3","text":"Đảm bảo tính xác thực các đối tác trong liên lạc và xác thực nội dung thông tin trong liên lạc."},{"key":"c4","text":"Đảm bảo một đối tác bất kỳ trong hệ thống không thể từ chối trách nhiệm về hành động mà mình đã thực hiện"}],"correct":["c3"]},{"id":28,"stem":"Câu 28. Chống lại sự thoái thác trách nhiệm (Non-repudiation) là:","choices":[{"key":"c1","text":"Đảm bảo thông tin được giữ bí mật."},{"key":"c2","text":"Đảm bảo tính toàn vẹn thông tin trong liên lạc hoặc giúp phát hiện rằng thông tin đã bị sửa đổi."},{"key":"c3","text":"Đảm bảo tính xác thực các đối tác trong liên lạc và xác thực nội dung thông tin trong liên lạc."},{"key":"c4","text":"Đảm bảo một đối tác bất kỳ trong hệ thống không thể từ chối trách nhiệm về hành động mà mình đã thực hiện."}],"correct":["c4"]},{"id":30,"stem":"Câu 30.  Mã hóa cổ điển có mấy phương pháp?","choices":[{"key":"c1","text":"2"},{"key":"c2","text":"3"},{"key":"c3","text":"4"},{"key":"c4","text":"5"}],"correct":["c1"]},{"id":31,"stem":"Câu 31. Đâu là phương pháp của mã hóa cổ điển?","choices":[{"key":"c1","text":"Mã hóa thay thế, mã hóa hoán vị"},{"key":"c2","text":"Mã hóa thay thế, công khai"},{"key":"c3","text":"Giải mã và mã hóa"},{"key":"c4","text":"Bản rõ và bản mã"}],"correct":["c1"]},{"id":32,"stem":"Câu 32: Trong gửi e-mail an toàn sử dụng mã hóa end-to-end, kiểu mã hóa này nghĩa là gì?","choices":[{"key":"c1","text":"E-mail phải được mã hóa trước khi rời khỏi máy tính người gửi và không thể được giải mã cho đến khi e-mail đến hệ thống của người nhận."},{"key":"c2","text":"E-mail phải được mã hóa trước khi rời khỏi máy tính người gửi và được giải mã khi e-mail đến máy chủ thư của người nhận."},{"key":"c3","text":"E-mail phải được mã hóa trên máy chủ thư của người gửi và được giải mã khi e-mail đến máy chủ thư của người nhận."},{"key":"c4","text":"E-mail phải được mã hóa trước khi rời khỏi máy tính người gửi và được giải mã trên máy chủ thư, sau đó được chuyển."}],"correct":["c1"]},{"id":34,"stem":"Câu 34.  Vì sao Mọi thuật toán mã cổ điển đều là mã khoá đối  xứng?","choices":[{"key":"c1","text":"Vì ở đó thông tin về khóa được chia sẻ giữa người gửi và người nhận, nó là kiểu duy nhất trước khi phát minh ra khoá mã công khai."},{"key":"c2","text":"Vì ở đó thông tin về khóa không được chia sẻ giữa người gửi và người nhận, nó là kiểu duy nhất trước khi phát minh ra khoá mã công khai."},{"key":"c3","text":"Vì ở đó thông tin về khóa được chia sẻ người gửi."},{"key":"c4","text":"Vì ở đó thông tin về khóa được chia sẻ người nhận."}],"correct":["c1"]},{"id":36,"stem":"Câu 36.  Yêu cầu để sử dụng an toàn mã khóa đối xứng là gì?","choices":[{"key":"c1","text":"Thuật toán mã hóa mạnh, khóa mật chỉ có người gửi và người nhận biết"},{"key":"c2","text":"Thuật toán mã thường, khóa mật chỉ có người gửi biết"},{"key":"c3","text":"Thuật toán mã hóa mạnh, khóa mật chỉ có người nhận biết"},{"key":"c4","text":"Là mã  một khoá  hay mã khóa riêng hay mã  khoá thỏa thuận"}],"correct":["c1"]},{"id":37,"stem":"Câu 37.  Mật mã là gì?","choices":[{"key":"c1","text":"Một phương pháp bất kỳ của người quản trị hay người dùng thực hiện với mục đích làm mã hóa văn bản."},{"key":"c2","text":"Quá trình biến đổi thông tin từ dạng đọc được sang dạng không đọc được."},{"key":"c3","text":"Quá trình biến đổi từ dạng đọc được sang dạng không đọc được."},{"key":"c4","text":"Bao gồm 2 quá trình mã hóa và giải mã."}],"correct":["c1","c4"]},{"id":38,"stem":"Câu 38.  Mục tiêu của mật mã là gì","choices":[{"key":"c1","text":"Bảo mật, tính toàn vẹn, tính xác thực, an toàn, kiểm soát truy cập"},{"key":"c2","text":"Bảo mật, tính xác thực, an toàn, kiểm soát truy cập"},{"key":"c3","text":"Bảo mật, tính toàn vẹn, tính xác thực"},{"key":"c4","text":"Không được bảo mật, tính toàn vẹn, tính xác thực, an toàn, kiểm soát truy cập."}],"correct":["c1"]},{"id":39,"stem":"Câu 39.  Nêu kiểu thao tác mã hóa được sử dụng trên bản rõ?","choices":[{"key":"c1","text":"Phép thế, hoán vị, tích"},{"key":"c2","text":"Tổng, tích, thương"},{"key":"c3","text":"Phép thế, tích"},{"key":"c4","text":"Phép tích, phép thế"}],"correct":["c1"]},{"id":40,"stem":"Câu 40.  Định dạng của mật mã là?","choices":[{"key":"c1","text":"Mật mã hóa đối xứng, mật mã không đối xứng, mã hóa một chiều"},{"key":"c2","text":"Mật mã hóa đối xứng, mật mã có đối xứng, mã hóa một chiều"},{"key":"c3","text":"Mật mã hóa đối xứng, mật mã không đối xứng, không mã hóa một chiều"},{"key":"c4","text":"Mật mã hóa đối xứng, mật má không đối xứng, mã hóa hai chiều"}],"correct":["c1"]},{"id":42,"stem":"Câu 42.  Bản rõ là?","choices":[{"key":"c1","text":"Là bản tin gốc"},{"key":"c2","text":"Là bản tin gốc được mã hóa"},{"key":"c3","text":"Là thông tin tham số dùng để mã hóa"},{"key":"c4","text":"Là nghiên cứu các nguyên lý và phương pháp"}],"correct":["c1"]},{"id":43,"stem":"Câu 43.  Bản mã là?","choices":[{"key":"c1","text":"Là bản tin gốc đã được mã hóa"},{"key":"c2","text":"Là bản tin gốc"},{"key":"c3","text":"Là thông tin tham số dùng để mã hóa"},{"key":"c4","text":"Là nghiên cứu các nguyên lý và phương pháp"}],"correct":["c1"]},{"id":44,"stem":"Câu 44.  Khóa là?","choices":[{"key":"c1","text":"Là thông tin tham số dùng để mã hóa, chỉ người nhận và người gửi biết"},{"key":"c2","text":"Là bản tin gốc đã được mã hóa"},{"key":"c3","text":"Là bản tin gốc"},{"key":"c4","text":"Là nghiên cứu các nguyên lý và phương pháp"}],"correct":["c1"]},{"id":45,"stem":"Câu 45.  Giải mã là?","choices":[{"key":"c1","text":"Chuyển bản mã thành bản rõ, đây là quá trình ngược của mã hóa"},{"key":"c2","text":"Là bản tin gốc đã được mã hóa"},{"key":"c3","text":"Là bản tin gốc"},{"key":"c4","text":"Là nghiên cứu các nguyên lý và phương pháp"}],"correct":["c1"]},{"id":46,"stem":"Câu 46.  Mật mã?","choices":[{"key":"c1","text":"Là chuyên ngành khoa học của Khoa học máy tính nghiên cứu về các nguyên lý và phương pháp mã hoá."},{"key":"c2","text":"Chuyển bản mã thành bản rõ, đây là quá trình ngược của mã hóa"},{"key":"c3","text":"Là bản tin gốc đã được mã hóa"},{"key":"c4","text":"Là bản tin gốc"}],"correct":["c1"]},{"id":47,"stem":"Câu 47.  Kiểu thao tác mã hóa được sử dụng trên bản rõ?","choices":[{"key":"c1","text":"Phép thế, hoán vị, tích"},{"key":"c2","text":"Khối, dòng"},{"key":"c3","text":"Cột, dòng"},{"key":"c4","text":"Phép thế, hoán vị."}],"correct":["c1"]},{"id":48,"stem":"Câu 48.  Thám mã là gì?","choices":[{"key":"c1","text":"Quá trình tấn công hệ mật mã để tìm bản rõ hoặc khóa bí mật"},{"key":"c2","text":"Quá trình giải mã"},{"key":"c3","text":"Quá trình biến đổi thông tin từ dạng không đọc được sang dạng đọc được"},{"key":"c4","text":"Dò tìm thông tin có ích"}],"correct":["c1"]},{"id":49,"stem":"Câu 49.  Tiếp cận tấn công mã đối xứng có mấy cách","choices":[{"key":"c1","text":"2"},{"key":"c2","text":"1"},{"key":"c3","text":"3"},{"key":"c4","text":"5"}],"correct":["c1"]},{"id":50,"stem":"Câu 50.  Phương pháp tiếp cận tấn công mã đối xứng là?","choices":[{"key":"c1","text":"Tấn công thám mã và tấn công duyệt toàn bộ"},{"key":"c2","text":"Tấn công thám mã"},{"key":"c3","text":"Tấn công duyệt toàn bộ"},{"key":"c4","text":"Tấn công thám mã và không tấn công duyệt toàn bộ"}],"correct":["c1"]},{"id":51,"stem":"Câu 51.  Tấn công thám mã dựa vào?","choices":[{"key":"c1","text":"Thuật toán và một số thông tin về các đặc trưng chung về bản rõ hoặc một số mẫu bản rõ/bản mã."},{"key":"c2","text":"Chuyển bản mã thành bản rõ, đây là quá trình ngược của mã hóa"},{"key":"c3","text":"Là bản tin gốc đã được mã hóa"},{"key":"c4","text":"Là bản tin gốc"}],"correct":["c1"]},{"id":52,"stem":"Câu 52.  Tấn công toàn bộ là gì?","choices":[{"key":"c1","text":"Tìm mọi cách thử tất cả các khóa trên bản mã cho đến khi nhận được bản rõ."},{"key":"c2","text":"Chuyển bản mã thành bản rõ, đây là quá trình ngược của mã hóa"},{"key":"c3","text":"Là bản tin gốc đã được mã hóa"},{"key":"c4","text":"Là bản tin gốc"}],"correct":["c1"]},{"id":53,"stem":"Câu 53.  Các kiểu tấn công thám mã","choices":[{"key":"c1","text":"Chỉ dùng bản mã, biết bản rõ, chọn bản rõ, chọn bản mã, chọn bản tin"},{"key":"c2","text":"Chuyển bản mã thành bản rõ, đây là quá trình ngược của mã hóa"},{"key":"c3","text":"Chọn bản rõ, chọn bản mã, chọn bản tin"},{"key":"c4","text":"Chỉ dùng bản mã, biết bản rõ, chọn bản tin"}],"correct":["c1"]},{"id":54,"stem":"Câu 54.  Độ an toàn trong mã đối xứng là?","choices":[{"key":"c1","text":"An toàn không điều kiện, an toàn tính toán"},{"key":"c2","text":"An toàn không điều kiện, không gồm an toàn tính toán"},{"key":"c3","text":"An toàn không điều kiện"},{"key":"c4","text":"An toàn tính toán"}],"correct":["c1"]},{"id":55,"stem":"Câu 55.  Mã thay thế cổ điển có mấy loại?","choices":[{"key":"c1","text":"2"},{"key":"c2","text":"3"},{"key":"c3","text":"4"},{"key":"c4","text":"5"}],"correct":["c1"]},{"id":56,"stem":"Câu 56.  Các loại mã thay thế cổ điển là?","choices":[{"key":"c1","text":"Mã thay thế và mã hoán vị"},{"key":"c2","text":"Mã thay thế"},{"key":"c3","text":"Mã hoán vị"},{"key":"c4","text":"Tất cả đều sai"}],"correct":["c1"]},{"id":57,"stem":"Câu 57.  Mã thay thế là?","choices":[{"key":"c1","text":"Là phương pháp mà từng kí tự (nhóm kí tự) trong bản rõ được thay thế bằng một kí tự (một nhóm kí tự) khác để tạo ra bản mã."},{"key":"c2","text":"Chỉ dùng bản mã, biết bản rõ, chọn bản rõ, chọn bản mã, chọn bản tin."},{"key":"c3","text":"Là phương pháp mà từng kí tự (nhóm kí tự) trong bản rõ được thay thế bằng một kí tự (một nhóm kí tự) khác để tạo ra bản rõ."},{"key":"c4","text":"Là phương pháp mà từng kí tự trong bản rõ được thay thế bằng một nhóm kí tự khác để tạo ra bản mã."}],"correct":["c1"]},{"id":58,"stem":"Câu 58.  Mã hoán vị là?","choices":[{"key":"c1","text":"Các kí tự trong bản rõ được giữ nguyên, chúng chỉ được sắp xếp lại vị trí để tạo ra bản mã."},{"key":"c2","text":"Chỉ dùng bản mã, biết bản rõ, chọn bản rõ, chọn bản mã, chọn bản tin."},{"key":"c3","text":"Là phương pháp mà từng kí tự (nhóm kí tự) trong bản rõ được thay thế bằng một kí tự (một nhóm kí tự) khác để tạo ra bản rõ."},{"key":"c4","text":"Là phương pháp mà từng kí tự trong bản rõ được thay thế bằng một nhóm kí tự khác để tạo ra bản mã."}],"correct":["c1"]},{"id":59,"stem":"Câu 59.  Mã Ceasar được thực hiện như thế nào?","choices":[{"key":"c1","text":"Thay mỗi chữ trong bản rõ bằng chữ thứ ba tiếp theo trong bảng chữ cái."},{"key":"c2","text":"Thay mỗi chữ trong bản rõ bằng chữ thứ hai tiếp theo trong bảng chữ cái"},{"key":"c3","text":"Thay mỗi chữ trong bản rõ bằng chữ thứ tư tiếp theo trong bảng chữ cái"},{"key":"c4","text":"Thay mỗi chữ trong bản rõ bằng chữ thứ năm tiếp theo trong bảng chữ cái"}],"correct":["c1"]},{"id":60,"stem":"Câu 60.  Chọn phương án đúng cho mã hóa “chung tay” bằng mã Ceasar?","choices":[{"key":"c1","text":"FKXQJ  WDB"},{"key":"c2","text":"WDB FKXQJ"},{"key":"c3","text":"FKXQJWDB"},{"key":"c4","text":"WDBFKXQJ"}],"correct":["c1"]},{"id":61,"stem":"Câu 61.  Chọn phương án đúng cho mã hóa “thi” bằng mã Ceasar?","choices":[{"key":"c1","text":"WKL"},{"key":"c2","text":"KLW"},{"key":"c3","text":"LKW"},{"key":"c4","text":"ZWK"}],"correct":["c1"]},{"id":62,"stem":"Câu 62.  Mã Playfair?","choices":[{"key":"c1","text":"Mã bộ các chữ, nghĩa là mỗi chữ sẽ được mã bằng một số chữ khác nhau tùy thuộc vào các chữ mà nó đứng cạnh."},{"key":"c2","text":"Mã bộ các ảnh, nghĩa là mỗi chữ sẽ được mã bằng một số chữ khác nhau tùy thuộc vào các chữ mà nó đứng cạnh."},{"key":"c3","text":"Mã bộ các chữ, nghĩa là mỗi chữ sẽ không được mã bằng một số chữ khác nhau tùy thuộc vào các chữ mà nó đứng cạnh ."},{"key":"c4","text":"Không có đáp án đúng"}],"correct":["c1"]},{"id":63,"stem":"Câu 63.  Ma trận Playfair là?","choices":[{"key":"c1","text":"Ma trận cỡ 5 x 5"},{"key":"c2","text":"Ma trận cỡ 3 x 3"},{"key":"c3","text":"Ma trận cỡ 4 x 4"},{"key":"c4","text":"Ma trận cỡ 16 x 4"}],"correct":["c1"]},{"id":64,"stem":"Câu 64.  Mã Playfair là?","choices":[{"key":"c1","text":"là một hệ mã hóa nhiều chữ, giảm bớt tương quan giữa văn bản mã hóa và nguyên bản bằng cách mã hóa đồng thời nhiều chữ cái của nguyên bản."},{"key":"c2","text":"Là một hệ mã hóa nhiều chữ, tăng sự tương quan giữa văn bản mã hóa và nguyên bản bằng cách mã hóa đồng thời nhiều chữ cái của nguyên bản."},{"key":"c3","text":"Là một hệ mã hóa nhiều chữ, tăng sự tương quan giữa văn bản mã hóa và nguyên bản bằng cách mã hóa đồng thời xóa chữ cái của nguyên bản."},{"key":"c4","text":"Tất cả đều sai."}],"correct":["c1"]},{"id":65,"stem":"Câu 65. Hàm băm là gì?","choices":[{"key":"c1","text":"Là quá trình biến đầu vào một nội dung có kích thước cố định rồi sử dụng những thuật toán, công thức toán học để biến đầu ra các giá trị kích thước thay đổi. Các giá trị được trả về bởi hàm băm được gọi là giá trị băm."},{"key":"c2","text":"Là quá trình biến một dữ liệu đầu vào có độ dài bất kỳ thành một chuỗi đầu ra đặc trưng có độ dài bất kỳ. Hashing được thực hiện thông qua hàm băm (hash function)."},{"key":"c3","text":"Là các thuật toán dùng để ánh xạ dữ liệu có kích thước cố định thành các giá trị kích thước cố định. Các giá trị được trả về bởi hàm băm được gọi là giá trị băm, giá trị của hàm băm phụ thuộc vào nội dung đầu vào."},{"key":"c4","text":"Là các thuật toán dùng để ánh xạ dữ liệu có kích thước tùy ý thành các giá trị kích thước cố định. Các giá trị được trả về bởi hàm băm được gọi là giá trị băm, mã băm, thông điệp băm, hoặc đơn giản là “hash”. Giá trị của hàm băm là duy nhất, và không thể suy ngược lại được nội dung thông điệp từ giá trị băm này."}],"correct":["c4"]},{"id":66,"stem":"Câu 66: Hàm băm có những tính chất gì?","choices":[{"key":"c1","text":"Tính xác định. Khó tính toán. Có thể đảo ngược. Có hiệu ứng lan truyền. Chấp nhận mọi kiểu dữ liệu truyền vào."},{"key":"c2","text":"Tính xác định. Dễ tính toán, tính được nhanh. Không thể đảo ngược. Chống chịu được những xung đột. Có hiệu ứng lở tuyết. Chấp nhận mọi kiểu dữ liệu truyền vào."},{"key":"c3","text":"Không thể đảo ngược. Chống chịu được những xung đột. Có hiệu ứng lở tuyết. Kiểu dữ liệu truyền vào tùy vào thuật toán."},{"key":"c4","text":"Tính xác định. Khó tính toán. Có thể đảo ngược. Chống chịu được những xung đột. Có hiệu ứng lan truyền. Chấp nhận mọi kiểu dữ liệu truyền vào."}],"correct":["c2"]},{"id":67,"stem":"Câu 67: Kích thước đầu vào cuả khối MD4 ?","choices":[{"key":"c1","text":"64 bit"},{"key":"c2","text":"128 bit"},{"key":"c3","text":"512 bit"},{"key":"c4","text":"1024 bit"}],"correct":["c3"]},{"id":68,"stem":"Câu 68: Kích thước đầu ra của MD4 ?","choices":[{"key":"c1","text":"32 bit"},{"key":"c2","text":"64 bit"},{"key":"c3","text":"128 bit"},{"key":"c4","text":"512 bit"}],"correct":["c3"]},{"id":69,"stem":"Câu 69: Kích thước đầu vào cuả khối MD5 ?","choices":[{"key":"c1","text":"32 bit"},{"key":"c2","text":"64 bit"},{"key":"c3","text":"128 bit"},{"key":"c4","text":"512 bit"}],"correct":["c4"]},{"id":70,"stem":"Câu 70: Kích thước đầu ra của MD5 ?","choices":[{"key":"c1","text":"32 bit"},{"key":"c2","text":"64 bit"},{"key":"c3","text":"128 bit"},{"key":"c4","text":"512 bit"}],"correct":["c3"]},{"id":71,"stem":"Câu 71: Kích thước đầu ra của SHA-256  ?","choices":[{"key":"c1","text":"128 bit"},{"key":"c2","text":"256 bit"},{"key":"c3","text":"512 bit"},{"key":"c4","text":"1024 bit"}],"correct":["c2"]},{"id":72,"stem":"Câu 72: Kích thước đầu vào cuả khối SHA-512  ?","choices":[{"key":"c1","text":"128 bit"},{"key":"c2","text":"256 bit"},{"key":"c3","text":"512 bit"},{"key":"c4","text":"1024 bit"}],"correct":["c4"]},{"id":73,"stem":"Câu 73: Kích thước đầu ra của SHA-512","choices":[{"key":"c1","text":"128 bit"},{"key":"c2","text":"256 bit"},{"key":"c3","text":"512 bit"},{"key":"c4","text":"1024 bit"}],"correct":["c3"]},{"id":74,"stem":"Câu 74: MD5 là viết tắt của từ gì?","choices":[{"key":"c1","text":"Manager Digital 5"},{"key":"c2","text":"Message Digest 5"},{"key":"c3","text":"Message Digital 5"},{"key":"c4","text":"Manager Digest 5"}],"correct":["c2"]},{"id":75,"stem":"Câu 75: Trong thuật toán MD5 Một bộ đệm có mấy từ? Kích thước của mỗi từ là bao nhiêu bit?","choices":[{"key":"c1","text":"Một bộ đệm có 4 từ ( A, B, C, D),  Kích thước mỗi từ là một thanh ghi 32 bit."},{"key":"c2","text":"Một bộ đệm có 4 từ ( A, B, C, D),  Kích thước mỗi từ là một thanh ghi 64 bit."},{"key":"c3","text":"Một bộ đệm có 8 từ ( A, B, C, D, E, F, G, H),  Kích thước mỗi từ là một thanh ghi 64 bit."},{"key":"c4","text":"Một bộ đệm có 8 từ ( A, B, C, D, E, F, G, H),  Kích thước mỗi từ là một thanh ghi 128 bit."}],"correct":["c1"]},{"id":76,"stem":"Câu 76: Trong thuật toán MD5 Quá trình xử lý khối tin có mấy vòng?  Mỗi vòng có mấy tác vụ?","choices":[{"key":"c1","text":"4 vòng, mỗi vòng 16 tác vụ"},{"key":"c2","text":"64 vòng, mỗi vòng 16 tác vụ"},{"key":"c3","text":"80 vòng, mỗi vòng 32 tác vụ"},{"key":"c4","text":"4 vòng, mỗi vòng 32 tác vụ"}],"correct":["c1"]},{"id":77,"stem":"Câu 77: Những thanh ghi trong MD5 được khởi tạo theo những giá trị hex như thế nào?","choices":[{"key":"c1","text":"A=01234567;  B=89abcdef;  C=fedcba98; D=76543210"},{"key":"c2","text":"A=01234567;  B=87654321;  C=fedcba98; D=76543210"},{"key":"c3","text":"A=01234567;  B= fedcba98;  C=89abcdef; D=76543210"},{"key":"c4","text":"A=76543210;  B=89abcdef;  C=fedcba98; D=01234567"}],"correct":["c1"]},{"id":78,"stem":"Câu 78: Trong công thức h=H(M) thì h, H, M lần lượt là:","choices":[{"key":"c1","text":"H là hash code. h là hash function và M là message."},{"key":"c2","text":"h là hash code có độ dài cố định. H là hash function và M là message có độ dài thay đổi."},{"key":"c3","text":"h là hash code có độ dài thay đổi. H là hash function và M là message có độ dài cố định."},{"key":"c4","text":"H là hash code có độ dài thay đổi. h là hash function và M là message có độ dài thay đổi."}],"correct":["c2"]},{"id":79,"stem":"Câu 79: SHA-512 là viết tắ của từ gì?","choices":[{"key":"c1","text":"securitization Hash Algorithm"},{"key":"c2","text":"securiti Hash Algorithm"},{"key":"c3","text":"secure Hash Although"},{"key":"c4","text":"Secure Hash Algorithm"}],"correct":["c4"]},{"id":80,"stem":"Câu 80: Trong thuật toán SHA-512  Quá trình xử lý khối tin có mấy vòng?  Mỗi vòng sử dụng những gì?","choices":[{"key":"c1","text":"4 vòng. Mỗi vòng sử dụng một hằng số K và 1 khối Mi."},{"key":"c2","text":"64 vòng. Mỗi vòng sử dụng một hằng số K, 1 khối Mi và bộ đệm 8 từ ( A, B, C, D, E, F, G,H)."},{"key":"c3","text":"80 vòng. Mỗi vòng sử dụng một hằng số K và  khối Mi."},{"key":"c4","text":"80 vòng. Mỗi vòng sử dụng một hằng số K, bộ đệm 8 từ ( A, B, C, D, E, F, G,H) để lưu trữ các kết quả trung gian và đầu ra, một Qword (w) có kích thước 64 bit được tạo ra từ plain text."}],"correct":["c4"]},{"id":81,"stem":"Câu 81: Bước 1 của thuật toán MD5 Thông điệp được mở rộng sao cho nó còn thiếu 64 bit nữa thì sẽ có một độ dài chia hết cho 512. Các bit gắn thêm vào phía sau như thế nào?","choices":[{"key":"c1","text":"Các bit gắn thêm vào phía sau bắt đầu một bit 1, sau đó các bit 0 được thêm vào để có một độ dài đồng dư với 448 môđun 512."},{"key":"c2","text":"Các bit gắn thêm vào phía sau toàn bit 0 được thêm vào để có một độ dài đồng dư với 448 môđun 512."},{"key":"c3","text":"Các bit gắn thêm vào phía sau toàn bit 1 được thêm vào để có một độ dài đồng dư với 448 môđun 512."},{"key":"c4","text":"Các bit gắn thêm vào phía sau bắt đầu một bit 0, sau đó các bit 1 được thêm vào để có một độ dài đồng dư với 448 môđun 512."}],"correct":["c1"]},{"id":82,"stem":"Câu 82: Trong thuật toán SHA-512  Thông điệp được mở rộng sao cho nó còn thiếu bao nhiêu bit nữa thì sẽ có một độ dài chia hết cho 1024.","choices":[{"key":"c1","text":"64 bit"},{"key":"c2","text":"128 bit"},{"key":"c3","text":"512 bit"},{"key":"c4","text":"1024 bit"}],"correct":["c2"]},{"id":83,"stem":"Câu 83: SHS là viết tắt của từ gì?","choices":[{"key":"c1","text":"Secure Hash Standard"},{"key":"c2","text":"Securitization Hash Standard"},{"key":"c3","text":"Securiti Hash Standard"},{"key":"c4","text":"Secure Hash Securitization"}],"correct":["c1"]},{"id":84,"stem":"Câu 84: Trong thuật toán  MD5 thì Mi, Ki , <<<s  lần lượt là?","choices":[{"key":"c1","text":"Mi chỉ ra một khối tin nhập vào 64-bit, và Ki chỉ một hằng số 64-bit, khác nhau cho mỗi tác vụ. <<<s chỉ sự xoay bit về bên trái s đơn vị; s thay đổi tùy theo từng tác vụ."},{"key":"c2","text":"Mi là khối. Ki là một hằng số 64 bit. <<<s là dịch trái s bit."},{"key":"c3","text":"Mi chỉ ra một khối tin nhập vào 32-bit, và Ki chỉ một hằng số 32-bit, khác nhau cho mỗi tác vụ. <<<s chỉ sự xoay bit về bên trái s đơn vị; s thay đổi tùy theo từng tác vụ."},{"key":"c4","text":"Mi chỉ ra một khối tin nhập vào 62-bit, và Ki chỉ một hằng số 32-bit, khác nhau cho mỗi tác vụ. <<<s chỉ sự xoay bit về bên trái dịch vòng đơn vị."}],"correct":["c3"]},{"id":85,"stem":"Câu 85: RSA là giải thuật ?","choices":[{"key":"c1","text":"Mã công khai"},{"key":"c2","text":"Là tên của một tổ chức quốc tế"},{"key":"c3","text":"Mã khoá riêng"},{"key":"c4","text":"Tất cả đáp án đề sai"}],"correct":["c1"]},{"id":86,"stem":"Câu 86: Trong các thư mục tấn công RSA được lưu ý, không có:","choices":[{"key":"c1","text":"Tấn công bản rõ"},{"key":"c2","text":"Tấn công tính toán thời gian"},{"key":"c3","text":"Tấn công toán học"},{"key":"c4","text":"Tấn công brute force"}],"correct":["c1"]},{"id":87,"stem":"Câu 87:  Lợi thế của RSA so với DSS","choices":[{"key":"c1","text":"RSA cung cấp chữ ký số và mã hoá các chức năng"},{"key":"c2","text":"RSA sử dụng nguồn tài nguyên ít hơn và mã hoá nhanh hơn"},{"key":"c3","text":"RSA là thuật toán mật mã khối so với thuật toán mật mã dòng"},{"key":"c4","text":"RSA sử dụng một lần mã hoá\""}],"correct":["c1"]},{"id":88,"stem":"Câu 88:  So sánh RSA với DES","choices":[{"key":"c1","text":"RSA dựa trên các hàm toán học, còn DES dựa trên các thao tác xử lý bít"},{"key":"c2","text":"RSA có tốc độ thực thi bằng phần mềm cao hơn DES"},{"key":"c3","text":"RSA an toàn hơn DES"},{"key":"c4","text":"Tất cả các đáp án trên đều đúng"}],"correct":["c1"]},{"id":89,"stem":"Câu 89:  Cho bản rõ x=40 khoá công khai n=180, e=13 khi mã hoá bản rõ x với khoá trên theo hệ RSA ta sẽ thu được bản mã nào sau đây?","choices":[{"key":"c1","text":"40"},{"key":"c2","text":"30"},{"key":"c3","text":"90"},{"key":"c4","text":"70"}],"correct":["c1"]},{"id":90,"stem":"Câu 90: Cho bản rõ x=50 khoá công khai n=190, e=12 khi mã hoá bản rõ x với khoá trên theo hệ RSA ta sẽ thu được bản mã nào sau đây?","choices":[{"key":"c1","text":"20"},{"key":"c2","text":"19"},{"key":"c3","text":"8"},{"key":"c4","text":"21"}],"correct":["c1"]},{"id":91,"stem":"Câu 91: Cho bản rõ x=20 khoá công khai n=150, e=11 khi mã hoá bản rõ x với khoá trên theo hệ RSA ta sẽ thu được bản mã nào sau đây?","choices":[{"key":"c1","text":"50"},{"key":"c2","text":"40"},{"key":"c3","text":"70"},{"key":"c4","text":"20"}],"correct":["c1"]},{"id":92,"stem":"Câu 92: Cho bản rõ x=23 khoá công khai n=120, e=15 khi mã hoá bản rõ x với khoá trên theo hệ RSA ta sẽ thu được bản mã nào sau đây?","choices":[{"key":"c1","text":"47"},{"key":"c2","text":"29"},{"key":"c3","text":"38"},{"key":"c4","text":"56"}],"correct":["c1"]},{"id":93,"stem":"Câu 93: Cho bản mã y=126, khoá riêng là p=7, q=23, e=5. Khi giải mã bản mã y với khoá trên theo hệ RSA ta thu được bản rõ nào sau đây?","choices":[{"key":"c1","text":"42"},{"key":"c2","text":"22"},{"key":"c3","text":"12"},{"key":"c4","text":"53"}],"correct":["c1"]},{"id":94,"stem":"Câu 94: Cho bản mã y=83, khoá riêng là p=7, q=23, e=35. Khi giải mã bản mã y với khoá trên theo hệ RSA ta thu được bản rõ nào sau đây?","choices":[{"key":"c1","text":"20"},{"key":"c2","text":"29"},{"key":"c3","text":"30"},{"key":"c4","text":"23"}],"correct":["c1"]},{"id":95,"stem":"Câu 95: Cho bản mã y=66, khoá riêng là p=5, q=19, e=11. Khi giải mã bản mã y với khoá trên theo hệ RSA ta thu được bản rõ nào sau đây?","choices":[{"key":"c1","text":"16"},{"key":"c2","text":"15"},{"key":"c3","text":"21"},{"key":"c4","text":"12"}],"correct":["c1"]},{"id":96,"stem":"Câu 96: Cho bản mã y=36, khoá riêng là p=7, q=23, e=13. Khi giải mã bản mã y với khoá trên theo hệ RSA ta thu được bản rõ nào sau đây?","choices":[{"key":"c1","text":"29"},{"key":"c2","text":"19"},{"key":"c3","text":"27"},{"key":"c4","text":"31"}],"correct":["c1"]},{"id":97,"stem":"Câu 97: Sự an toàn của khoá Diffe Hellman dựa trên ?","choices":[{"key":"c1","text":"độ khó của bài toán Logarit rời rạc"},{"key":"c2","text":"việc trao đổi kênh riêng của hai người sử dụng"},{"key":"c3","text":"thông qua bên đối tác thứ ba đáng tin cậy"},{"key":"c4","text":"độ bảo mật của khoá dùng chung cũ."}],"correct":["c1"]},{"id":98,"stem":"Câu 98: Trao đổi khoá Diffie Hellman là thủ tục giữa 2 người sử dụng để","choices":[{"key":"c1","text":"trao đổi khoá mật bằng khoá công khai"},{"key":"c2","text":"trao đổi khoá công khai"},{"key":"c3","text":"trao đổi xác nhận khoá công khai (gồm khoá công khai và danh tính)"},{"key":"c4","text":"trao đổi khoá mật mới bằng khoá mật cũ"}],"correct":["c1"]},{"id":99,"stem":"Câu 99: Tìm khẳng định sai về chữ ký điện tử trong các câu sau?","choices":[{"key":"c1","text":"Người nhận có thể tạo ra chữ ký điện tử của người gửi trên bản tin để so sánh."},{"key":"c2","text":"Dùng chữ ký điện tử chống từ chối người gửi."},{"key":"c3","text":"Chữ ký điện tử xác nhận người gửi và nội dung gửi."},{"key":"c4","text":"Chữ ký điện tử phụ thuộc bản tin và người ký."}],"correct":["c1"]},{"id":100,"stem":"Câu 100: Những hệ thống với khoá mở nào sau đây được sử dụng để mã hoá thông tin?","choices":[{"key":"c1","text":"RSA"},{"key":"c2","text":"Diff Hellman"},{"key":"c3","text":"EL-Gamal"},{"key":"c4","text":"DSS"}],"correct":["c1"]},{"id":101,"stem":"Câu 101: Cho bản rõ x=65 khoá công khai n=170, e=10 khi mã hoá bản rõ x với khoá trên theo hệ RSA ta sẽ thu được bản mã nào sau đây?","choices":[{"key":"c1","text":"25"},{"key":"c2","text":"30"},{"key":"c3","text":"15"},{"key":"c4","text":"35"}],"correct":["c1"]},{"id":102,"stem":"Câu 102: Trong hệ mật mã RSA:\nChọn p,q là hai số nguyên tố lớn.\nTính n=p*q, Phi n= (p-1)*(q-1).\nChọn e phải thoả mãn điều kiện:","choices":[{"key":"c1","text":"1<e< Phi(n), e và Phi(n) là hai số nguyên tố cùng nhau."},{"key":"c2","text":"1<e< n, e và Phi(n) là hai số nguyên tố cùng nhau."},{"key":"c3","text":"1<e< p, e và p là hai số nguyên tố cùng nhau."},{"key":"c4","text":"1<e< q, e và q là hai số nguyên tố cùng nhau."}],"correct":["c1"]},{"id":103,"stem":"Câu 103: Giao thức bảo mật IPsec có thể sử dụng với giao thức nào?","choices":[{"key":"c1","text":"IPv6."},{"key":"c2","text":"IPv4."},{"key":"c3","text":"TCP/IP."},{"key":"c4","text":"IP."}],"correct":["c4"]},{"id":104,"stem":"Câu 104: IPsec không phải là một giao thức đơn lẻ mà là một bộ giao thức cung cấp những khả năng nào?","choices":[{"key":"c1","text":"Cung cấp tính toàn vẹn dữ liệu, xác thực, quyền riêng tư."},{"key":"c2","text":"Cung cấp bảo mật cho lưu lượng giao vận TCP hoặc UDP."},{"key":"c3","text":"Trao đổi dữ liệu thông qua đường hầm giữa hai điểm cuối IP."},{"key":"c4","text":"Cung cấp dịch vụ VPN, bảo mật cho thương mại điện tử."}],"correct":["c1"]},{"id":105,"stem":"Câu 105: Khái niệm trung tâm sử dụng trong IPsec là gì?","choices":[{"key":"c1","text":"Security associantion (SA)."},{"key":"c2","text":"Certificate Authority (CA)."},{"key":"c3","text":"Registration Authority (RA)."},{"key":"c4","text":"Certificate Repository (CR)."}],"correct":["c1"]},{"id":106,"stem":"Câu 106: Trong IPsec, khái niệm Security Associantion (SA) là gì?","choices":[{"key":"c1","text":"SA là một điểm cuối (máy chủ IP hoặc cổng bảo mật IP) cung cấp xác thực và mã hóa lưu lượng."},{"key":"c2","text":"SA là một kết nối logic đơn giản giữa hai điểm cuối IP cung cấp các dịch vụ bảo mật cho lưu lượng."},{"key":"c3","text":"SA là một kết nối đa hướng giữa các điểm đầu cuối IP cung cấp các thủ tục IP Authentication Header (AH) hoặc IP Encapsulating Security Payload (ESP)."},{"key":"c4","text":"SA là một giao thức cung cấp tính toàn vẹn của dữ liệu, xác thực, quyền riêng tư và không từ chối cho giao thức IP."}],"correct":["c2"]},{"id":107,"stem":"Câu 107: Trong giao thức bảo mật IPsec việc dùng các thủ tục bảo mật AH được xác định như thế nào?","choices":[{"key":"c1","text":"Trong IP header, đặt giá trị 50 vào trường Protocol của IPv4 hoặc Next Header của IPv6."},{"key":"c2","text":"Trong IP header, đặt giá trị 51 vào trường Protocol của IPv4 hoặc Next Header của IPv6."},{"key":"c3","text":"Trong IP header, đặt giá trị 52 vào trường Protocol của IPv4 hoặc Next Header của IPv6."},{"key":"c4","text":"Trong IP header, đặt giá trị 53 vào trường Protocol của IPv4 hoặc Next Header của IPv6."}],"correct":["c2"]},{"id":108,"stem":"Câu 108: Trong giao thức bảo mật IPsec việc dùng các thủ tục bảo mật ESP được xác định như thế nào?","choices":[{"key":"c1","text":"Trong IP header, đặt giá trị 50 vào trường Protocol của IPv4 hoặc Next Header của IPv6."},{"key":"c2","text":"Trong IP header, đặt giá trị 51 vào trường Protocol của IPv4 hoặc Next Header của IPv6."},{"key":"c3","text":"Trong IP header, đặt giá trị 52 vào trường Protocol của IPv4 hoặc Next Header của IPv6."},{"key":"c4","text":"Trong IP header, đặt giá trị 53 vào trường Protocol của IPv4 hoặc Next Header của IPv6."}],"correct":["c1"]},{"id":109,"stem":"Câu 109: IPsec thiết lập và duy trì các Security Associantion (SA). Với kịch bản cung cấp bảo mật trong giao tiếp 02 chiều (hay bi-directional) giữa 02 điểm cuối, chúng ta cần thiết lập bao nhiêu SA?","choices":[{"key":"c1","text":"Không thể thiết lập SA trong kịch bản này."},{"key":"c2","text":"Chỉ cần thiết lập 01 SA."},{"key":"c3","text":"Cần thiết lập 01 SA cho mỗi hướng."},{"key":"c4","text":"Cần thiết lập 02 SA cho mỗi hướng."}],"correct":["c3"]},{"id":110,"stem":"Câu 110: IPsec sử dụng thuật toán nào để cung cấp tính toàn vẹn, xác thực của dữ liệu?","choices":[{"key":"c1","text":"HMAC."},{"key":"c2","text":"DES hoặc AES ở chế độ CBC."},{"key":"c3","text":"IP Authentication Header (AH)."},{"key":"c4","text":"Integrity Check Value (ICV)."}],"correct":["c1"]},{"id":111,"stem":"Câu 111: Hai giao thức IPsec: IP Authentication  Header (AH) và IP Encapsulating Security Payload (ESP), giao thức nào cung cấp các cơ chế bảo mật?","choices":[{"key":"c1","text":"AH cung cấp xác thực nguồn, toàn vẹn dữ liệu, và bảo mật."},{"key":"c2","text":"ESP cung cấp xác thực nguồn, toàn vẹn dữ liệu, và bảo mật."},{"key":"c3","text":"AH và ESP không cung cấp các cơ chế an toàn và bảo mật."},{"key":"c4","text":"AH và ESP sử dụng mã hóa DES hoặc AES (chế độ CBC) để cung cấp bảo mật."}],"correct":["c2"]},{"id":112,"stem":"Câu 112: IP Authentication Header (AH) sử dụng thuật toán nào để cung cấp cơ chế xác thực toàn vẹn dữ liệu và nguồn gốc dữ liệu cho các gói IP?","choices":[{"key":"c1","text":"MDC với MD2, MD4 hoặc MD5."},{"key":"c2","text":"SCK với MD5, SHA-1 hoặc SHA-2."},{"key":"c3","text":"HMAC với MD5, SHA-1 hoặc RIPEMD."},{"key":"c4","text":"PCK với RSA, ElGamal hoặc Diffie-Hellman."}],"correct":["c3"]},{"id":113,"stem":"Câu 113: Giao thức IPsec là giao thức bảo mật ở lớp mạng, hoạt động với hai mode đó là gì?","choices":[{"key":"c1","text":"IPv4 mode và IPv6 mode."},{"key":"c2","text":"IP AH mode và IP ESP mode."},{"key":"c3","text":"Datagram mode và Payload mode."},{"key":"c4","text":"Transport mode và Tunnel mode."}],"correct":["c4"]},{"id":114,"stem":"Câu 114: Các giao thức được dùng để quản lý tự động Security Associantion (SA)/key trong IPsec là gì?","choices":[{"key":"c1","text":"AH key, ESP key, SA key, RA key."},{"key":"c2","text":"IP AH, IP ESP và IP Key Exchange."},{"key":"c3","text":"ISAKMP, OAKLEY, IKE, Photuris."},{"key":"c4","text":"SSLv2.0, SSLv3.0, TLSv1.2, TLSv1.3."}],"correct":["c3"]},{"id":115,"stem":"Câu 115: Quá trình bắt tay giao thức TLS v1.3 bao gồm các giai đoạn nào?","choices":[{"key":"c1","text":"Có 03 giai đoạn: Client Hello, Server Hello, Finished."},{"key":"c2","text":"Có 03 giai đoạn: Encrypted Extensions, Certificate Request, Message Authentication."},{"key":"c3","text":"Có 03 giai đoạn: Hanshake, Resuming, Finished."},{"key":"c4","text":"Có 03 giai đoạn: Key Exchange, Server Parameters, Authentication."}],"correct":["c4"]},{"id":116,"stem":"Câu 116: Quá trình bắt tay giao thức TLS v1.3 bao gồm 03 giai đoạn, giai đoạn nào không được mã hóa?","choices":[{"key":"c1","text":"Giai đoạn Key Exchange."},{"key":"c2","text":"Giai đoạn Hanshake."},{"key":"c3","text":"Giai đoạn Server Parameters."},{"key":"c4","text":"Giai đoạn bắt tay TCP."}],"correct":["c1"]},{"id":117,"stem":"Câu 117: Quá trình bắt tay giao thức TLS v1.3 bao gồm 03 giai đoạn, các giai đoạn nào được mã hóa?","choices":[{"key":"c1","text":"Giai đoạn Key Exchange, Authentication."},{"key":"c2","text":"Giai đoạn Server Parameters, Authentication."},{"key":"c3","text":"Giai đoạn Key Exchange, Server Parameters."},{"key":"c4","text":"Giai đoạn Key Exchange, Server Parameters, Authentication."}],"correct":["c2"]},{"id":118,"stem":"Câu 118: TLS v1.3 là giao thức bảo mật độc lập với ứng dụng qua Internet cho giao thức HTTPS, dữ liệu ứng dụng được trao đổi sau khi thực hiện điều gì?","choices":[{"key":"c1","text":"Bắt tay 03 bước TCP trước khi client có thể bắt đầu nhận dữ liệu."},{"key":"c2","text":"Bắt tay giao thức TLS 03 giai đoạn, sau đó là trao đổi dữ liệu thực tế."},{"key":"c3","text":"Bắt tay 03 Round-trip time (RTT) kiểm tra dữ liệu đi từ điểm yêu cầu đến điểm kết thúc."},{"key":"c4","text":"Bắt tay 01 Round-trip time (RTT) kiểm tra kết nối đã được khởi tạo hay chưa."}],"correct":["c2"]},{"id":119,"stem":"Câu 119: Giao thức an toàn nào được thiết kế để hoạt động trên giao thức giao vận UDP?","choices":[{"key":"c1","text":"TLS và SSL."},{"key":"c2","text":"TLS."},{"key":"c3","text":"SSL."},{"key":"c4","text":"DTLS."}],"correct":["c4"]},{"id":120,"stem":"Câu 120: Khi sử dụng giao thức Transport Layer Security (TLS v1.3), client kết nối với server với cổng mặc định là bao nhiêu?","choices":[{"key":"c1","text":"Kết nối TCP với server tại cổng 993."},{"key":"c2","text":"Kết nối TCP với server tại cổng 636."},{"key":"c3","text":"Kết nối TCP với server tại cổng 563."},{"key":"c4","text":"Kết nối TCP với server tại cổng 443."}],"correct":["c4"]},{"id":121,"stem":"Câu 121: Các khóa mật mã sử dụng trong mã hóa và xác thực thông điệp cho giao thức Transport Layer Security (TLS 1.3) là gì?","choices":[{"key":"c1","text":"Hai khóa mã hóa cho dữ liệu, hai khóa MAC cho dữ liệu (client-to-server, server-to-client)."},{"key":"c2","text":"Một Khóa MAC cho dữ liệu client-to-server, một khóa mã hóa cho dữ liệu server-to-client."},{"key":"c3","text":"Dùng một khóa master secret (MS) cho nhiều hơn một chức năng mật mã."},{"key":"c4","text":"Dùng Key Derivation Function (KDF) để tạo khóa phiên cho mỗi lần mã hóa và xác thực."}],"correct":["c1"]},{"id":122,"stem":"Câu 122: Trong giao thức Transport Layer Security (TLS 1.3) để chống tấn công trên luồng dữ liệu (re-ordering, replay) sử dụng giải pháp nào?","choices":[{"key":"c1","text":"Sử dụng giao thức giao vận khác thay vì TCP."},{"key":"c2","text":"Sử dụng TLS sequence number, sử dụng số nounce (số dùng một lần trong đời)."},{"key":"c3","text":"Sử dụng MAC cho mỗi bản ghi client-to-server (ngắt luồng trongmỗi bản ghi)."},{"key":"c4","text":"Sử dụng API mà TLS cung cấp, ứng dụng nào cũng có thể sử dụng."}],"correct":["c2"]},{"id":123,"stem":"Câu 123: Giao thức Transport Layer Security (TLS v1.3) sử dụng bao nhiêu bộ mật mã (cipher suites)?","choices":[{"key":"c1","text":"Hỗ trợ 37 cipher suites."},{"key":"c2","text":"Hỗ trợ 319 cipher suites."},{"key":"c3","text":"Hỗ trợ 5 cipher suites."},{"key":"c4","text":"Hỗ trợ 32 cipher suites."}],"correct":["c3"]},{"id":124,"stem":"Câu 124: Pretty Good Privacy (PGP) lưu chuỗi khóa công khai gồm những khóa nào?","choices":[{"key":"c1","text":"Tất cả các khóa công khai trên máy chủ khóa PGP."},{"key":"c2","text":"Các danh sách khóa công khai được người dùng bình chọn."},{"key":"c3","text":"Các khóa công khai từ những cá nhân mà người dùng biết và tin tưởng."},{"key":"c4","text":"Các khóa công khai lấy từ bên thứ ba (như các trung tâm xác thực khóa – CA)."}],"correct":["c3"]},{"id":125,"stem":"Câu 125: Nêu ví dụ về sự kết hợp băm (hashing), nén (compression), khóa bí mật (SKC) và khóa công khai (PKC) trong Pretty Good Privacy (PGP)?","choices":[{"key":"c1","text":"SHA hoặc MD5 để băm thông điệp; CAST, Triple-DES hoặc IDEA để mã hóa; RSA hoặc Diffe-Hellman để trao đổi khóa và chữ ký số."},{"key":"c2","text":"HMAC hoặc MAC để băm thông điệp; SHA, IDEA hoặc MD5 để mã hóa; RSA hoặc Diffe-Hellman để trao đổi khóa và chữ ký số."},{"key":"c3","text":"MD2, MD4, MD5 đề băm thông điệp; DES, AES để mã hóa; RSA hoặc Diffe-Hellman để trao đổi khóa và chữ ký số."},{"key":"c4","text":"MD5 để băm thông điệp,  RC5 hoặc RC6 để mã hóa; tiêu chuẩn mã hóa công khai (PKCS) để trao đổi khóa và chữ ký số."}],"correct":["c1"]},{"id":126,"stem":"Câu 126: Pretty Good Privacy (PGP) có sẵn như một plug-in cho các ứng dụng nào?","choices":[{"key":"c1","text":"Facebook, Linkedin, Telegram, Tictok,…"},{"key":"c2","text":"Apple Mail, Gmail, Microsoft Outlook, Proton Mail,…"},{"key":"c3","text":"Microsoft Office, Libre Office, Open Office, AO Office,…"},{"key":"c4","text":"Google Chrome, Mozilla Firefox, Safari, Microsoft Edge,…"}],"correct":["c2"]},{"id":127,"stem":"Câu 127: Kerboros là một sơ đồ xác thực được sử dụng phổ biến trên Internet, nó xác thực theo cách nào?","choices":[{"key":"c1","text":"User-to-User."},{"key":"c2","text":"User-to-Server."},{"key":"c3","text":"Client-to-Server."},{"key":"c4","text":"Host-to-Host."}],"correct":["c2"]},{"id":128,"stem":"Câu 128: Kerberos xác minh tính hợp lệ của người sử dụng trong hệ thống như thế nào?","choices":[{"key":"c1","text":"Người sử dụng cung cấp khóa công khai hợp lệ được Authentcation Server xác minh."},{"key":"c2","text":"Người sử dụng cung cấp khóa bí mật được cấp riêng khi đăng ký vào Kerberos."},{"key":"c3","text":"Người sử dụng cung cấp khóa xác thực nhận từ Key Distribution Center (KDC)."},{"key":"c4","text":"Người sử dụng cung cấp được khóa phiên TGS và phiếu cấp vé (TGT)."}],"correct":["c4"]},{"id":129,"stem":"Câu 129: Secure Multipurpose Internet Mail Extensions (S/MINE) là gì?","choices":[{"key":"c1","text":"S/MIME là một tiêu chuẩn IETF để sử dụng mã hóa đối xứng và xác thực nội dung e-mail."},{"key":"c2","text":"S/MIME là một tiêu chuẩn IETF để sử dụng bổ sung chữ ký số và nhận e-mail an toàn."},{"key":"c3","text":"S/MIME là một tiêu chuẩn IETF để sử dụng mã hóa dựa trên khóa công khai và ký e-mail."},{"key":"c4","text":"S/MIME là một tiêu chuẩn IETF để sử dụng cho các tin nhắn MINE và PKCS #7 của RSA."}],"correct":["c3"]},{"id":130,"stem":"Câu 130: Cho bản rõ x=10 khoá công khai n=150, e=8 khi mã hoá bản rõ x với khoá trên theo hệ RSA ta sẽ thu được bản mã nào sau đây?","choices":[{"key":"c1","text":"100"},{"key":"c2","text":"120"},{"key":"c3","text":"80"},{"key":"c4","text":"110"}],"correct":["c1"]}];
+  const INVALID_QUESTIONS = [8, 29, 33, 35, 41];
+  const STORAGE_HISTORY = 'baoMatQuizHistory_v1';
+  const STORAGE_MISTAKES = 'baoMatQuizMistakes_v1';
+  const el = (id) => document.getElementById(id);
+  const ui = {
+    gate: el('gate'), app: el('app'), home: el('home'), play: el('play'), results: el('results'),
+    loginForm: el('login-form'), password: el('password-input'), loginError: el('login-error'),
+    countInput: el('custom-count'), wrongOnly: el('wrong-only'), quickCounts: el('quick-counts'),
+    shuffleQ: el('shuffle-questions'), shuffleC: el('shuffle-choices'), history: el('history-list'),
+    modeStats: el('mode-stats'), storageNotice: el('storage-notice'), choiceList: el('choice-list'),
+  };
+  let mode = 'practice';
+  let selectedCount = 10;
+  let history = [];
+  let mistakes = {};
+  let storageWorks = true;
+  let attempt = null;
+  let currentIndex = 0;
+  let reviewIndex = 0;
+  let timerHandle = null;
+  let resultsFilterWrong = false;
+
+  function safeRead(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (_) { storageWorks = false; return fallback; }
+  }
+  function saveStorage() {
+    try {
+      localStorage.setItem(STORAGE_HISTORY, JSON.stringify(history));
+      localStorage.setItem(STORAGE_MISTAKES, JSON.stringify(mistakes));
+      storageWorks = true;
+    } catch (_) { storageWorks = false; }
+    ui.storageNotice.classList.toggle('hidden', storageWorks);
+  }
+  function refreshStorageNotice() { ui.storageNotice.classList.toggle('hidden', storageWorks); }
+  history = safeRead(STORAGE_HISTORY, []);
+  mistakes = safeRead(STORAGE_MISTAKES, {});
+  if (!Array.isArray(history)) history = [];
+  if (!mistakes || typeof mistakes !== 'object' || Array.isArray(mistakes)) mistakes = {};
+
+  try {
+    if (sessionStorage.getItem('baoMatQuizLoggedIn') === '1') openApp();
+  } catch (_) { /* sessionStorage may be unavailable; the gate still works in memory. */ }
+  refreshStorageNotice();
+
+  ui.loginForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (ui.password.value !== '1') { ui.loginError.textContent = 'Sai mật khẩu'; ui.password.focus(); return; }
+    ui.loginError.textContent = '';
+    try { sessionStorage.setItem('baoMatQuizLoggedIn', '1'); } catch (_) { /* Continue for this page session. */ }
+    openApp();
+  });
+
+  function openApp() {
+    ui.gate.classList.add('hidden'); ui.app.classList.remove('hidden');
+    buildCountButtons(); renderHome(); showScreen('home');
+  }
+  function showScreen(name) {
+    for (const screen of [ui.home, ui.play, ui.results]) screen.classList.add('hidden');
+    ui[name].classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function formatScore(value) { return value.toFixed(2); }
+  function formatDuration(seconds) {
+    const s = Math.max(0, Math.floor(seconds));
+    return `${Math.floor(s / 60)} phút ${String(s % 60).padStart(2, '0')} giây`;
+  }
+  function formatDate(iso) {
+    try { return new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso)); }
+    catch (_) { return iso; }
+  }
+  function eligibleQuestions() {
+    if (!ui.wrongOnly.checked) return QUESTION_DATA;
+    const ids = new Set(Object.keys(mistakes).filter((id) => Number(mistakes[id]) > 0).map(Number));
+    return QUESTION_DATA.filter((q) => ids.has(q.id));
+  }
+  function buildCountButtons() {
+    ui.quickCounts.replaceChildren();
+    for (const count of [10, 20, 30, 50, 'all']) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = `button count-button ${count === 'all' ? 'all' : ''}`;
+      button.dataset.count = String(count); button.textContent = count === 'all' ? 'Tất cả' : String(count);
+      if (count !== 'all' && count > QUESTION_DATA.length) button.disabled = true;
+      button.setAttribute('aria-pressed', String(count === selectedCount));
+      ui.quickCounts.append(button);
+    }
+  }
+  function updateCountControls() {
+    const limit = eligibleQuestions().length;
+    ui.countInput.max = String(Math.max(1, limit));
+    ui.countInput.disabled = limit === 0;
+    ui.wrongOnly.disabled = Object.values(mistakes).filter((n) => Number(n) > 0).length === 0;
+    el('mistake-count').textContent = `(${Object.values(mistakes).filter((n) => Number(n) > 0).length} câu)`;
+    if (limit) {
+      const n = Math.min(Math.max(1, Number(ui.countInput.value) || 1), limit);
+      ui.countInput.value = String(n); selectedCount = n;
+    }
+    for (const b of ui.quickCounts.querySelectorAll('button')) {
+      const value = b.dataset.count === 'all' ? 'all' : Number(b.dataset.count);
+      b.disabled = value !== 'all' && value > limit;
+      b.setAttribute('aria-pressed', String(value === selectedCount || (value === 'all' && selectedCount === limit)));
+    }
+    el('start-button').disabled = limit === 0;
+  }
+  ui.quickCounts.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-count]'); if (!button) return;
+    const limit = eligibleQuestions().length;
+    selectedCount = button.dataset.count === 'all' ? limit : Math.min(Number(button.dataset.count), limit);
+    ui.countInput.value = String(Math.max(1, selectedCount)); updateCountControls();
+  });
+  ui.countInput.addEventListener('input', () => { selectedCount = Number(ui.countInput.value); updateCountControls(); });
+  ui.wrongOnly.addEventListener('change', () => { selectedCount = Math.min(selectedCount || 10, Math.max(1, eligibleQuestions().length)); ui.countInput.value = String(selectedCount); updateCountControls(); });
+  document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => {
+    mode = button.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+  }));
+
+  function renderHome() {
+    el('valid-count').textContent = String(QUESTION_DATA.length);
+    el('bank-pill').textContent = `📚 ${QUESTION_DATA.length} câu hợp lệ`;
+    el('question-errors').textContent = `Đã loại các câu thiếu phương án: ${INVALID_QUESTIONS.map((n) => `Câu ${n}`).join(', ')}. Câu 17 và 37 có nhiều đáp án in đậm, được chấm theo kiểu chọn nhiều.`;
+    updateCountControls(); renderHistory(); refreshStorageNotice();
+  }
+  function renderHistory() {
+    ui.history.replaceChildren(); ui.modeStats.replaceChildren();
+    for (const key of ['practice', 'exam']) {
+      const items = history.filter((row) => row.mode === key);
+      const best = items.length ? Math.max(...items.map((r) => Number(r.score) || 0)) : null;
+      const avg = items.length ? items.reduce((sum, r) => sum + (Number(r.score) || 0), 0) / items.length : null;
+      const box = document.createElement('div'); box.className = 'stat';
+      box.innerHTML = `<strong>${best === null ? '—' : formatScore(best)}</strong><span>${key === 'practice' ? 'Ôn thi' : 'Thi'} · cao nhất</span><div class="muted small" style="margin-top:5px">Trung bình: ${avg === null ? '—' : formatScore(avg)}</div>`;
+      ui.modeStats.append(box);
+    }
+    if (!history.length) {
+      const empty = document.createElement('p'); empty.className = 'muted small'; empty.textContent = 'Chưa có lần làm bài nào. Hoàn thành một bài để lưu kết quả tại đây.'; ui.history.append(empty); return;
+    }
+    const labels = document.createElement('div'); labels.className = 'history-labels';
+    labels.innerHTML = '<span>Lần làm</span><span>Chế độ</span><span>Câu đúng</span><span>Điểm</span>';
+    ui.history.append(labels);
+    for (const row of [...history].sort((a,b) => new Date(b.at) - new Date(a.at)).slice(0, 15)) {
+      const item = document.createElement('div'); item.className = 'history-item';
+      const date = document.createElement('span'); date.textContent = formatDate(row.at);
+      const modeText = document.createElement('span'); modeText.textContent = row.mode === 'practice' ? 'Ôn thi' : 'Thi';
+      const total = document.createElement('span'); total.textContent = `${row.correct}/${row.total}`;
+      const score = document.createElement('strong'); score.textContent = formatScore(Number(row.score) || 0);
+      item.append(date, modeText, total, score); ui.history.append(item);
+    }
+  }
+  el('clear-history').addEventListener('click', () => {
+    if (!window.confirm('Bạn có chắc muốn xoá toàn bộ lịch sử và danh sách câu hay sai?')) return;
+    history = []; mistakes = {}; saveStorage(); renderHome();
+  });
+
+  function shuffle(items) {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
+    return copy;
+  }
+  function startAttempt(questionSubset = null) {
+    const pool = questionSubset || eligibleQuestions();
+    let picked = pool.slice(0, Math.min(selectedCount || 1, pool.length));
+    if (ui.shuffleQ.checked) picked = shuffle(picked);
+    const questions = picked.map((source) => {
+      const choices = source.choices.map((choice) => ({ ...choice }));
+      return { ...source, choices: ui.shuffleC.checked ? shuffle(choices) : choices };
+    });
+    attempt = { mode, questions, answers: {}, drafts: {}, startedAt: Date.now(), endedAt: null, submitted: false, saved: false };
+    currentIndex = 0; resultsFilterWrong = false;
+    el('play-mode').textContent = mode === 'practice' ? 'Ôn thi · Có phản hồi ngay' : 'Thi · Không tiết lộ đáp án';
+    el('question-grid').classList.toggle('hidden', mode !== 'exam');
+    el('timer').classList.toggle('hidden', mode !== 'exam');
+    if (mode === 'exam') {
+      attempt.secondsLimit = questions.length * 60;
+      attempt.deadline = Date.now() + attempt.secondsLimit * 1000;
+      updateTimer(); timerHandle = window.setInterval(updateTimer, 250);
+    } else { clearInterval(timerHandle); }
+    renderGrid(); renderQuestion(); showScreen('play');
+  }
+  el('start-button').addEventListener('click', () => {
+    const pool = eligibleQuestions();
+    const wanted = Number(ui.countInput.value);
+    if (!pool.length) { window.alert('Chưa có câu sai để ôn.'); return; }
+    if (!Number.isInteger(wanted) || wanted < 1 || wanted > pool.length) { ui.countInput.focus(); return; }
+    selectedCount = wanted; startAttempt();
+  });
+  function updateTimer() {
+    if (!attempt || attempt.mode !== 'exam' || attempt.submitted) return;
+    const remaining = Math.max(0, Math.ceil((attempt.deadline - Date.now()) / 1000));
+    el('timer').textContent = `⏱ ${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`;
+    if (remaining <= 0) finishAttempt(true);
+  }
+  function renderGrid() {
+    const grid = el('grid-buttons'); grid.replaceChildren();
+    if (!attempt || attempt.mode !== 'exam') return;
+    attempt.questions.forEach((q, i) => {
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'button grid-button'; button.textContent = String(i + 1);
+      button.classList.toggle('done', Object.prototype.hasOwnProperty.call(attempt.answers, q.id)); button.classList.toggle('current', i === currentIndex);
+      button.setAttribute('aria-label', `Tới câu ${i + 1}${button.classList.contains('done') ? ', đã làm' : ', chưa làm'}`);
+      button.addEventListener('click', () => { currentIndex = i; renderQuestion(); }); grid.append(button);
+    });
+  }
+  function currentQuestion() { return attempt.questions[currentIndex]; }
+  function exactCorrect(question, selected) {
+    if (!selected || selected.length !== question.correct.length) return false;
+    const set = new Set(selected); return question.correct.every((id) => set.has(id));
+  }
+  function renderQuestion() {
+    const q = currentQuestion(); if (!q) return;
+    const total = attempt.questions.length;
+    el('question-counter').textContent = `Câu ${currentIndex + 1} / ${total}`;
+    el('question-stem').textContent = q.stem;
+    el('choice-hint').textContent = q.correct.length > 1 ? 'Câu này có nhiều đáp án đúng. Chọn đủ đáp án rồi bấm “Kiểm tra”.' : 'Chọn một đáp án.';
+    el('progress-fill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+    el('play').querySelector('[role="progressbar"]').setAttribute('aria-valuenow', String(Math.round(((currentIndex + 1) / total) * 100)));
+    el('feedback').textContent = ''; el('feedback').className = 'feedback';
+    const saved = attempt.answers[q.id];
+    const draft = attempt.drafts[q.id] || saved || [];
+    const practiceLocked = attempt.mode === 'practice' && Object.prototype.hasOwnProperty.call(attempt.answers, q.id);
+    const feedbackOn = attempt.mode === 'practice' && practiceLocked;
+    ui.choiceList.replaceChildren();
+    q.choices.forEach((choice, i) => {
+      const isChecked = draft.includes(choice.key);
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'choice';
+      button.classList.toggle('selected', isChecked);
+      button.disabled = practiceLocked;
+      button.setAttribute('aria-pressed', String(isChecked));
+      button.setAttribute('role', q.correct.length > 1 ? 'checkbox' : 'radio');
+      if (feedbackOn) {
+        const correct = q.correct.includes(choice.key); const chosen = saved.includes(choice.key);
+        if (correct) button.classList.add('correct'); else if (chosen) button.classList.add('incorrect');
+      }
+      const key = document.createElement('span'); key.className = 'choice-key'; key.textContent = String.fromCharCode(65 + i);
+      const text = document.createElement('span'); text.className = 'choice-text'; text.textContent = choice.text;
+      const icon = document.createElement('span'); icon.className = 'choice-icon';
+      if (feedbackOn && q.correct.includes(choice.key)) icon.textContent = '✓';
+      else if (feedbackOn && saved.includes(choice.key)) icon.textContent = '✗';
+      button.append(key, text, icon);
+      button.addEventListener('click', () => selectChoice(choice.key)); ui.choiceList.append(button);
+    });
+    if (feedbackOn) {
+      const correct = exactCorrect(q, saved); const fb = el('feedback'); fb.textContent = correct ? '✓ Chính xác!' : `✗ Chưa chính xác. Đáp án đúng: ${answerLabels(q)}`; fb.classList.add(correct ? 'good' : 'bad');
+    } else if (attempt.mode === 'exam') {
+      el('feedback').textContent = ''; el('feedback').className = 'feedback';
+    }
+    const multi = q.correct.length > 1;
+    el('check-button').classList.toggle('hidden', !(attempt.mode === 'practice' && multi && !practiceLocked));
+    el('check-button').disabled = !draft.length;
+    el('prev-button').disabled = currentIndex === 0;
+    const next = el('next-button');
+    next.textContent = currentIndex === total - 1 ? (attempt.mode === 'practice' ? 'Xem kết quả' : 'Nộp bài →') : 'Câu tiếp →';
+    next.classList.toggle('primary', true);
+    next.disabled = attempt.mode === 'practice' && !practiceLocked;
+    if (attempt.mode === 'exam') next.disabled = false;
+    if (attempt.mode === 'practice' && currentIndex === total - 1) next.disabled = Object.keys(attempt.answers).length < total;
+    renderGrid();
+  }
+  function selectChoice(choiceKey) {
+    const q = currentQuestion();
+    if (attempt.mode === 'practice' && Object.prototype.hasOwnProperty.call(attempt.answers, q.id)) return;
+    if (q.correct.length > 1) {
+      const draft = new Set(attempt.drafts[q.id] || []);
+      if (draft.has(choiceKey)) draft.delete(choiceKey); else draft.add(choiceKey);
+      attempt.drafts[q.id] = [...draft];
+      if (attempt.mode === 'exam') {
+        if (draft.size) attempt.answers[q.id] = [...draft];
+        else delete attempt.answers[q.id];
+        renderGrid();
+      }
+      renderQuestion(); return;
+    }
+    if (attempt.mode === 'practice') {
+      attempt.answers[q.id] = [choiceKey]; registerMistake(q, attempt.answers[q.id]); renderQuestion();
+    } else {
+      attempt.answers[q.id] = [choiceKey]; renderQuestion();
+    }
+  }
+  el('check-button').addEventListener('click', () => {
+    const q = currentQuestion(); const selected = attempt.drafts[q.id] || [];
+    if (!selected.length) return;
+    attempt.answers[q.id] = [...selected]; registerMistake(q, selected); renderQuestion();
+  });
+  function answerLabels(q) {
+    return q.choices.map((c, i) => q.correct.includes(c.key) ? String.fromCharCode(65 + i) : null).filter(Boolean).join(', ');
+  }
+  function registerMistake(q, selected) {
+    if (!exactCorrect(q, selected)) mistakes[String(q.id)] = (Number(mistakes[String(q.id)]) || 0) + 1;
+    saveStorage();
+  }
+  el('prev-button').addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; renderQuestion(); } });
+  el('next-button').addEventListener('click', () => {
+    if (attempt.mode === 'exam' && currentIndex === attempt.questions.length - 1) { askSubmit(); return; }
+    if (currentIndex < attempt.questions.length - 1) { currentIndex++; renderQuestion(); return; }
+    if (attempt.mode === 'practice') finishAttempt(false);
+  });
+  el('quit-button').addEventListener('click', () => {
+    if (window.confirm('Thoát bài làm và bỏ kết quả hiện tại?')) { clearInterval(timerHandle); attempt = null; renderHome(); showScreen('home'); }
+  });
+  function askSubmit() {
+    const unanswered = attempt.questions.filter((q) => !Object.prototype.hasOwnProperty.call(attempt.answers, q.id)).length;
+    const message = unanswered ? `Bạn còn ${unanswered} câu chưa làm. Vẫn nộp bài?` : 'Nộp bài ngay bây giờ?';
+    if (window.confirm(message)) finishAttempt(false);
+  }
+  function finishAttempt(auto) {
+    if (!attempt || attempt.submitted) return;
+    if (attempt.mode === 'exam' && !auto && currentIndex !== attempt.questions.length - 1) { askSubmit(); return; }
+    attempt.submitted = true; attempt.endedAt = Date.now(); clearInterval(timerHandle);
+    const total = attempt.questions.length;
+    let correct = 0;
+    for (const q of attempt.questions) {
+      const answer = attempt.answers[q.id] || [];
+      if (exactCorrect(q, answer)) correct++;
+      else if (attempt.mode === 'exam') mistakes[String(q.id)] = (Number(mistakes[String(q.id)]) || 0) + 1;
+    }
+    const elapsed = Math.max(0, Math.round((attempt.endedAt - attempt.startedAt) / 1000));
+    const score = total ? Math.round((correct / total) * 1000) / 100 : 0;
+    if (!attempt.saved) {
+      history.unshift({ at: new Date(attempt.endedAt).toISOString(), mode: attempt.mode, total, correct, score, seconds: elapsed });
+      attempt.saved = true; saveStorage();
+    }
+    showResults(correct, total, score, elapsed, auto);
+  }
+  function showResults(correct, total, score, elapsed, auto) {
+    el('result-mode').textContent = attempt.mode === 'practice' ? 'Ôn thi hoàn tất' : 'Bài thi đã nộp';
+    el('result-score').textContent = formatScore(score);
+    el('result-correct').textContent = `${correct} / ${total} câu đúng`;
+    el('result-time').textContent = `Thời gian làm bài: ${formatDuration(elapsed)}${auto ? ' · Đã tự nộp khi hết giờ' : ''}`;
+    el('result-facts').replaceChildren();
+    const wrong = total - correct;
+    for (const text of [`${wrong} câu sai`, attempt.mode === 'exam' ? 'Thang điểm 10' : 'Có lưu lịch sử']) { const pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = text; el('result-facts').append(pill); }
+    const wrongCount = attempt.questions.filter((q) => !exactCorrect(q, attempt.answers[q.id] || [])).length;
+    el('retry-wrong').classList.toggle('hidden', wrongCount === 0);
+    el('wrong-filter-wrap').classList.toggle('hidden', attempt.mode !== 'exam');
+    el('wrong-filter').checked = false; resultsFilterWrong = false; reviewIndex = 0;
+    renderReview(); renderHistory(); showScreen('results');
+  }
+  function visibleReviewQuestions() {
+    if (!resultsFilterWrong) return attempt.questions;
+    return attempt.questions.filter((q) => !exactCorrect(q, attempt.answers[q.id] || []));
+  }
+  function renderReview() {
+    const items = visibleReviewQuestions();
+    if (!items.length) { reviewIndex = 0; el('review-counter').textContent = 'Không có câu sai'; el('review-stem').textContent = 'Bạn đã trả lời đúng tất cả câu hỏi.'; el('review-choices').replaceChildren(); el('review-feedback').textContent = ''; el('review-prev').disabled = true; el('review-next').disabled = true; return; }
+    reviewIndex = Math.min(Math.max(0, reviewIndex), items.length - 1);
+    const q = items[reviewIndex]; const chosen = attempt.answers[q.id] || [];
+    el('review-counter').textContent = `Câu ${attempt.questions.indexOf(q) + 1} / ${attempt.questions.length} · ${exactCorrect(q, chosen) ? 'Đúng' : 'Sai'}`;
+    el('review-stem').textContent = q.stem; el('review-choices').replaceChildren();
+    q.choices.forEach((choice, i) => {
+      const button = document.createElement('div'); button.className = 'choice'; button.style.cursor = 'default';
+      const selected = chosen.includes(choice.key); const correct = q.correct.includes(choice.key);
+      if (correct) button.classList.add('correct'); else if (selected) button.classList.add('incorrect');
+      const key = document.createElement('span'); key.className = 'choice-key'; key.textContent = String.fromCharCode(65 + i);
+      const text = document.createElement('span'); text.className = 'choice-text'; text.textContent = choice.text;
+      const icon = document.createElement('span'); icon.className = 'choice-icon'; icon.textContent = correct ? '✓' : selected ? '✗' : '';
+      button.append(key, text, icon); el('review-choices').append(button);
+    });
+    const answerText = q.choices.map((choice, i) => q.correct.includes(choice.key) ? String.fromCharCode(65 + i) : null).filter(Boolean).join(', ');
+    const selectedText = chosen.length ? chosen.map((key) => String.fromCharCode(65 + q.choices.findIndex((c) => c.key === key))).join(', ') : 'Chưa trả lời';
+    el('review-feedback').textContent = `${exactCorrect(q, chosen) ? '✓ Đúng' : '✗ Sai'} · Bạn chọn: ${selectedText} · Đáp án đúng: ${answerText}`;
+    el('review-feedback').className = `feedback ${exactCorrect(q, chosen) ? 'good' : 'bad'}`;
+    el('review-prev').disabled = reviewIndex === 0; el('review-next').disabled = reviewIndex === items.length - 1;
+  }
+  el('review-prev').addEventListener('click', () => { reviewIndex--; renderReview(); });
+  el('review-next').addEventListener('click', () => { reviewIndex++; renderReview(); });
+  el('wrong-filter').addEventListener('change', () => { resultsFilterWrong = el('wrong-filter').checked; reviewIndex = 0; renderReview(); });
+  el('retry-wrong').addEventListener('click', () => {
+    const wrongQuestions = attempt.questions.filter((q) => !exactCorrect(q, attempt.answers[q.id] || []));
+    if (!wrongQuestions.length) return;
+    mode = 'practice'; selectedCount = wrongQuestions.length; ui.countInput.value = String(selectedCount); ui.wrongOnly.checked = false; startAttempt(wrongQuestions);
+  });
+  el('result-home').addEventListener('click', () => { attempt = null; renderHome(); showScreen('home'); });
+  </script>
+</body>
+</html>
+
